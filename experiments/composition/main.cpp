@@ -41,8 +41,7 @@ void smoke(Window<Scene>& win, Gpu& gpu) {
     win.paint(gpu);
     for (int i = 0; i < 8; ++i) {
         pointer(WM_LBUTTONDOWN, .5f);
-        SetWindowPos(win.handle, nullptr, 0, 0, 520 + i * 32, 380 + i * 20,
-                     SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+        SetWindowPos(win.handle, nullptr, 0, 0, 520 + i * 32, 380 + i * 20, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
         win.pump();
         win.paint(gpu, false, i % 2 ? 1.5f : 1.f);
         pointer(WM_LBUTTONUP, .5f);
@@ -82,8 +81,10 @@ int main(int argc, char** argv) try {
     while (!win.closing) {
         win.pump();
         if (win.closing) break;
-        if (win.repaint && !IsIconic(win.handle)) win.paint(gpu);
-        else WaitMessage();
+        if (win.repaint && !IsIconic(win.handle))
+            win.paint(gpu);
+        else
+            WaitMessage();
     }
     return 0;
 } catch (const std::exception& e) {

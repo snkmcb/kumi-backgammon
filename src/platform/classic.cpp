@@ -7,7 +7,7 @@ using Desktop = Window<bg::Classic>;
 
 #include "../../tests/classic.hpp"
 
-int main(int argc, char **argv) try {
+int main(int argc, char** argv) try {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     bool validate = argc == 2 && std::string_view(argv[1]) == "--smoke";
     bool test = validate || (argc == 2 && std::string_view(argv[1]) == "--package-smoke");
@@ -22,8 +22,7 @@ int main(int argc, char **argv) try {
         else
             while (!win.closing) {
                 win.pump();
-                if (win.closing)
-                    break;
+                if (win.closing) break;
                 if ((win.repaint || win.scene.spinning) && !IsIconic(win.handle))
                     win.paint(gpu);
                 else
@@ -36,7 +35,7 @@ int main(int argc, char **argv) try {
     else if (test)
         std::cout << "Classic and Material passed without validation layers\n";
     return 0;
-} catch (const std::exception &e) {
+} catch (const std::exception& e) {
     std::cerr << e.what() << '\n';
     return 1;
 }

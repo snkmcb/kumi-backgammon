@@ -11,7 +11,7 @@ using namespace bg;
 namespace {
 void route_tests() {
     Local play;
-    play.roll({2,1});
+    play.roll({2, 1});
     auto start = play.game.snapshot();
     play.choose(8);
     CHECK(play.target(7) && play.target(6) && play.target(5));
@@ -36,21 +36,21 @@ void route_tests() {
 void command_tests() {
     Game game;
     constexpr auto pos = Side::positive, neg = Side::negative;
-    CHECK(!game.roll(0, pos, {1,2}));
-    CHECK(!game.contest(0, {1,7}));
-    CHECK(game.contest(0, {2,2}));
+    CHECK(!game.roll(0, pos, {1, 2}));
+    CHECK(!game.contest(0, {1, 7}));
+    CHECK(game.contest(0, {2, 2}));
     CHECK(game.snapshot().phase == Phase::opening_roll);
-    CHECK(!game.contest(0, {2,6}));
-    CHECK(game.contest(1, {2,6}));
-    CHECK(game.contests() == std::vector<Roll>{{2,2},{2,6}});
+    CHECK(!game.contest(0, {2, 6}));
+    CHECK(game.contest(1, {2, 6}));
+    CHECK(game.contests() == std::vector<Roll>{{2, 2}, {2, 6}});
     const auto start = game.snapshot();
-    CHECK(start.active == neg && start.remaining == std::vector<int>{2,6});
-    const Step first{24,18,6};
-    CHECK(!game.contest(2, {3,4}));
-    CHECK(!game.roll(2, neg, {1,2}));
+    CHECK(start.active == neg && start.remaining == std::vector<int>{2, 6});
+    const Step first{24, 18, 6};
+    CHECK(!game.contest(2, {3, 4}));
+    CHECK(!game.roll(2, neg, {1, 2}));
     CHECK(!game.confirm(2, neg));
     CHECK(!game.move(2, pos, first));
-    CHECK(!game.move(2, neg, {24,18,2}));
+    CHECK(!game.move(2, neg, {24, 18, 2}));
     CHECK(!game.move(1, neg, first));
     CHECK(game.snapshot() == start && game.history().empty());
     CHECK(game.move(2, neg, first));
@@ -66,32 +66,30 @@ void command_tests() {
     CHECK(game.move(4, neg, first));
     moved.revision = 5;
     CHECK(game.snapshot() == moved);
-    CHECK(game.move(5, neg, {18,16,2}));
+    CHECK(game.move(5, neg, {18, 16, 2}));
     CHECK(game.snapshot().phase == Phase::await_commit);
     CHECK(game.undo(6, neg));
-    CHECK(!game.roll(7, neg, {5,5}));
-    CHECK(game.move(7, neg, {18,16,2}));
+    CHECK(!game.roll(7, neg, {5, 5}));
+    CHECK(game.move(7, neg, {18, 16, 2}));
     CHECK(!game.confirm(8, pos));
     CHECK(game.confirm(8, neg));
     auto committed = game.snapshot();
     CHECK(committed.active == pos && committed.pending.empty());
     CHECK(!game.undo(9, neg) && !game.undo(9, pos));
-    CHECK(!game.roll(9, neg, {4,4}));
-    CHECK(!game.roll(9, pos, {4,0}));
+    CHECK(!game.roll(9, neg, {4, 4}));
+    CHECK(!game.roll(9, pos, {4, 0}));
     CHECK(game.snapshot() == committed && game.history().size() == 1);
-    CHECK(game.roll(9, pos, {4,4}));
-    CHECK(game.snapshot().remaining == std::vector<int>{4,4,4,4});
+    CHECK(game.roll(9, pos, {4, 4}));
+    CHECK(game.snapshot().remaining == std::vector<int>{4, 4, 4, 4});
 }
 
 void replay(const Game& original, const std::vector<Snapshot>& commits) {
     Game copy;
-    for (Roll dice : original.contests())
-        CHECK(copy.contest(copy.snapshot().revision, dice));
+    for (Roll dice : original.contests()) CHECK(copy.contest(copy.snapshot().revision, dice));
     for (std::size_t i = 0; i < commits.size(); ++i) {
         const Turn& turn = original.history().at(i);
         if (i != 0) CHECK(copy.roll(copy.snapshot().revision, turn.side, turn.dice));
-        for (Step step : turn.steps)
-            CHECK(copy.move(copy.snapshot().revision, turn.side, step));
+        for (Step step : turn.steps) CHECK(copy.move(copy.snapshot().revision, turn.side, step));
         if (!turn.steps.empty()) CHECK(copy.confirm(copy.snapshot().revision, turn.side));
         CHECK(copy.snapshot() == commits[i]);
     }
@@ -166,7 +164,7 @@ int play(unsigned seed, std::ostream& trace) {
     auto end = game.snapshot();
     CHECK(end.board.tray(end.winner.value()).off == 15);
     CHECK(!game.undo(end.revision, *end.winner));
-    CHECK(!game.roll(end.revision, *end.winner, {1,2}));
+    CHECK(!game.roll(end.revision, *end.winner, {1, 2}));
     CHECK(!game.confirm(end.revision, *end.winner));
     CHECK(game.snapshot() == end);
     replay(game, commits);
@@ -180,8 +178,9 @@ void game_tests() {
     int passes = 0;
     for (unsigned seed = 0; seed < 16; ++seed) {
         std::ostringstream trace;
-        try { passes += play(seed, trace); }
-        catch (...) {
+        try {
+            passes += play(seed, trace);
+        } catch (...) {
             std::cerr << "Seed " << seed << '\n' << trace.str();
             throw;
         }

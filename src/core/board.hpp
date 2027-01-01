@@ -6,13 +6,9 @@
 namespace bg {
 enum class Side { positive, negative };
 
-constexpr Side opponent(Side side) {
-    return side == Side::positive ? Side::negative : Side::positive;
-}
+constexpr Side opponent(Side side) { return side == Side::positive ? Side::negative : Side::positive; }
 
-constexpr int sign(Side side) {
-    return side == Side::positive ? 1 : -1;
-}
+constexpr int sign(Side side) { return side == Side::positive ? 1 : -1; }
 
 std::size_t index_of(Side side, int point);
 int point_of(Side side, int index);
