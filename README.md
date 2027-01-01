@@ -6,6 +6,14 @@ Two players can [play on Windows](docs/development/checks.md#local-classic) and 
 
 ![Material showing Ivory choosing between two routes from 8 to 5](docs/images/material.png)
 
+## Play on Windows
+
+[Build the Windows x64 ZIP](docs/development/checks.md#windows-package), extract the entire archive and launch `classic.exe`. Keep the `shaders` folder beside it. Use a Vulkan 1.3 driver. The game starts in Material mode with English controls. Settings and games last only until exit.
+
+Press Space to roll. Click or drag a checker to a highlighted destination, or cycle choices with Tab and select with Enter. Confirm each completed turn with Enter. U undoes one die before confirmation, F flips the board and N immediately starts a new game. Press F1 for help.
+
+## Development
+
 The C++20 core plays a single game from supplied dice rolls and moves. [Build and run the tests](docs/development/checks.md#headless-checks) to replay complete games without a GPU.
 
 An optional [Windows composition experiment](docs/development/integration.md#reproduce-the-experiment) draws a board point with an interactive Kumihimo button on one Vulkan device.

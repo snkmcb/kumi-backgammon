@@ -1,13 +1,28 @@
 cmake_minimum_required(VERSION 3.20)
 project(KumiBackgammon LANGUAGES CXX)
 
+option(BG_COMPOSITION "Build the Windows Vulkan composition experiment" OFF)
+option(BG_PACKAGE "Build a standalone Windows ZIP with CPack" OFF)
+if(BG_PACKAGE)
+    if(NOT MSVC OR NOT BG_COMPOSITION OR BUILD_SHARED_LIBS OR NOT CMAKE_VS_PLATFORM_NAME STREQUAL "x64")
+        message(FATAL_ERROR "BG_PACKAGE requires Visual Studio x64 with MSVC, BG_COMPOSITION and static libraries")
+    endif()
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
+
 add_library(backgammon STATIC src/core/board.cpp src/core/game.cpp src/core/turn.cpp)
 target_compile_features(backgammon PUBLIC cxx_std_20)
 target_include_directories(backgammon PUBLIC src)
 
-option(BG_COMPOSITION "Build the Windows Vulkan composition experiment" OFF)
 if(BG_COMPOSITION)
     add_subdirectory(experiments/composition)
+endif()
+
+if(BG_PACKAGE)
+    set(CPACK_GENERATOR ZIP)
+    set(CPACK_PACKAGE_FILE_NAME "KumiBackgammon-Windows-x64")
+    set(CPACK_COMPONENTS_ALL Game)
+    include(CPack)
 endif()
 
 include(CTest)

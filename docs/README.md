@@ -18,4 +18,5 @@ Two players can share a Windows PC for one cubeless game. Start with the [contro
 ## Development
 
 - [Development checks](development/checks.md) cover builds, desktop tests, performance and release review.
+- [Windows packaging](development/checks.md#windows-package) explains how to create and test the ZIP. It includes the [player guide](development/PLAY.txt).
 - [Kumihimo integration](development/integration.md) documents the [composition experiment](images/composition.png), input handling and upstream reports.

@@ -1,6 +1,6 @@
 # Development checks
 
-The core builds independently. The Windows desktop targets are optional. Packaging is planned.
+The core builds independently. The Windows desktop targets and ZIP package are optional.
 
 ## Headless checks
 
@@ -88,6 +88,30 @@ Local Release build based on `a5a085c` with BG-006 changes, Windows x64 build 26
 | Material replay | 858 | 16.50 / 16.55 | 1.75 / 3.44 | 652 / 679 |
 
 Both modes submitted zero frames during the two-second idle observation. Renderer upload volume was 8,640 bytes at both percentiles for all four runs. Resident memory and idle CPU/GPU utilization percentages were not measured. The 15-checker stress position is a separate visual check.
+
+## Windows package
+
+Use the [desktop prerequisites](integration.md#reproduce-the-experiment) and a Visual Studio x64 generator. In a desktop PowerShell session from the repository root, run each step only if the previous one succeeded.
+
+```powershell
+$env:VULKAN_SDK = 'C:/VulkanSDK/1.4.350.0'
+$env:PATH = "$env:VULKAN_SDK/Bin;$env:PATH"
+cmake -S . -B build/package -A x64 -DBG_COMPOSITION=ON -DBG_PACKAGE=ON
+cmake --build build/package --config Release --target classic core_tests
+ctest --test-dir build/package -C Release --output-on-failure
+cpack --config build/package/CPackConfig.cmake -C Release -B build/package
+./tests/package.ps1 -Archive build/package/KumiBackgammon-Windows-x64.zip
+```
+
+The [package test](../../tests/package.ps1) checks the file list and launches the extracted executable from a separate temporary directory with a system-only PATH and Vulkan environment overrides removed. It keeps the ZIP contents, smoke log and three captures under the printed temporary path. Use only a trusted local build. The `--package-smoke` option runs the same simulated games and restart checks as `--smoke` with Vulkan validation disabled.
+
+### BG-007 local review
+
+Release based on `6ef7d77` with BG-007 changes, Windows x64 build 26300, NVIDIA RTX A5000 driver 597.16, MSVC 19.51, CMake 4.4.3, Vulkan SDK 1.4.350.0 and Kumihimo `2a354a5d`. The local ZIP had SHA-256 `C68CD806E3DA5FEC5EE661EC127DE8D0B7C5DDDFE366C9C4C47710BAFC9D45FB`.
+
+All three core suites passed. The extracted package contained 11 files, including the embedded-view executable, five shaders, player guide and license material. Direct DLL imports were USER32, KERNEL32 and vulkan-1. The extracted run and the validation run each logged 137 keyboard moves, two 229-move pointer games, three Ink wins and five passes. Restart checks passed. All three BMPs matched byte for byte across runs. The validation run reported zero errors.
+
+This host had the SDK installed. A machine without developer tools, other drivers and physical input remain unverified. No settings or game state persist across launches. Public distribution still needs product name and trademark review and confirmation of redistribution terms.
 
 ## Release review
 

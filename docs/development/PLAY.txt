@@ -1,0 +1,23 @@
+Kumi Backgammon | Windows x64
+
+Extract the whole ZIP and start classic.exe. Keep shaders next to the
+executable. You need a Vulkan 1.3 graphics driver. Material opens first.
+
+Two local players share one mouse or keyboard. Each game stands alone.
+There is no doubling cube, match score, computer player or saved game.
+
+Space rolls both dice. Repeat on an opening tie. Move from 24 toward 1
+using the current player's numbers. Gold dots show starting points and
+mint dots show destinations. Return checkers from the bar first.
+
+Click both endpoints or drag a checker. Use Next route and Apply when
+there is a choice. On the keyboard, cycle with arrows or Tab and select
+with Enter. Confirm a completed turn with Enter or Apply / Confirm,
+including the winning turn. Blocked rolls pass automatically.
+
+Esc  Cancel selection           U   Undo one die before confirming
+F    Flip board                 M   Switch Material / Classic
+R    Toggle reduced motion      F1  Show controls
+N    Replace the game immediately
+
+Rules and source: https://github.com/snkmcb/kumi-backgammon
