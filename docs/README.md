@@ -2,7 +2,7 @@
 
 A desktop backgammon game with a procedurally drawn board and a native [Kumihimo](https://github.com/animu-sphere/kumihimo) interface.
 
-**Design stage.** These documents describe planned behavior. There is no playable build yet. Start by making a complete game reproducible from a sequence of dice rolls without a window or GPU.
+The [headless tests](development.md#headless-checks) play and reproduce complete single games. The desktop, rendering and match documents describe planned behavior.
 
 | Question | Read |
 | --- | --- |

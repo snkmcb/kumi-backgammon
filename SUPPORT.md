@@ -1,6 +1,6 @@
 # Support
 
-Kumi Backgammon is in the design stage. There is no download or build procedure yet. See the [roadmap](docs/roadmap.md) for planned features.
+You can [build and test the game core](docs/development.md#headless-checks). There is no desktop download yet. See the [roadmap](docs/roadmap.md) for planned features.
 
 | Topic | Where to start |
 | --- | --- |
