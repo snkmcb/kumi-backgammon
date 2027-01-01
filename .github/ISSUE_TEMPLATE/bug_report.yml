@@ -1,0 +1,36 @@
+name: Bug report
+description: Report an incorrect rule example, documentation error or implementation problem.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. Remove private information. For suspected vulnerabilities, use the [security policy](https://github.com/snkmcb/kumi-backgammon/blob/main/SECURITY.md).
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Where does the problem occur?
+      description: Link the document section or list the steps to reproduce. For a move, use the moving player's point numbers for both sides.
+      placeholder: |
+        Mover has one checker on 8. Opponent has two on 5. All others are off.
+        Dice are 1 and 2. No steps taken yet.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      description: For a rules question, include the move sequence you believe should be available.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What did you find instead?
+      description: Quote the relevant text or describe the observed behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: For software problems, include the commit, operating system and build command if known. For graphics, add the GPU, driver and display scale.

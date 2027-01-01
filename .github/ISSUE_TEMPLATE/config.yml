@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security reporting
+    url: https://github.com/snkmcb/kumi-backgammon/blob/main/SECURITY.md
+    about: Find a private channel for suspected vulnerabilities.
+  - name: Game and development questions
+    url: https://github.com/snkmcb/kumi-backgammon/blob/main/SUPPORT.md
+    about: Find rules, examples and ways to ask for help.

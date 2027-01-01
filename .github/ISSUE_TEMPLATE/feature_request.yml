@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest a change to play, accessibility, development or Kumihimo integration.
+body:
+  - type: textarea
+    id: scenario
+    attributes:
+      label: What are you trying to do?
+      description: Describe the player or developer experience and what makes it difficult.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would help?
+      description: Describe the desired behavior and how someone could check it.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Alternatives and related work
+      description: Mention workarounds, related issues, backlog IDs or relevant Kumihimo examples.
