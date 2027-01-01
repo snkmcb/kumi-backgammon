@@ -4,4 +4,4 @@ The Windows game includes [Kumihimo v0.12.3](https://github.com/animu-sphere/kum
 
 The Vulkan SDK 1.4.350.0 [Vulkan headers](https://github.com/KhronosGroup/Vulkan-Headers) including Vulkan-Hpp carry Copyright 2015-2026 The Khronos Group Inc. We use them under Apache 2.0 (see LICENSE). Slang compiles the shaders at build time. The package ships no SDK tools, validation layers, Vulkan loader or driver. The system supplies the Vulkan runtime.
 
-The HUD uses Kumihimo placeholder text and the controls dialog uses the Windows system font. No font files, font libraries or external artwork are bundled. The Windows package statically links the MSVC Release runtime.
+The executable embeds Kumihimo's default fonts, Inter and JetBrains Mono, under the SIL Open Font License 1.1. The ZIP includes the copyright and license texts in `licenses/inter/OFL.txt` and `licenses/jetbrains-mono/OFL.txt`. Kumihimo's builtin shaper uses stb_truetype under the MIT license reproduced in `licenses/Kumihimo/THIRD_PARTY_NOTICES.md`. The controls dialog uses the Windows system font. The Windows package statically links the MSVC Release runtime.

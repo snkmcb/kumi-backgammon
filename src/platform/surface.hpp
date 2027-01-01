@@ -1,6 +1,8 @@
 #pragma once
 
 #include <kumihimo/ui/runtime.hpp>
+#include <kumihimo/default_fonts/font_roles.hpp>
+#include <kumihimo/fonts_builtin/builtin_font_shaper.hpp>
 #include <cmath>
 #include <optional>
 #include <stdexcept>
@@ -17,7 +19,9 @@ template<class T> T checked(Result<T> r) {
 struct Surface {
     Size size{640, 400};
     float scale = 1;
-    PlaceholderTextShaper font;
+    BuiltinFontShaper font;
+    GlyphCache glyphs{font};
+    Surface() { checked(default_fonts::register_default_fonts(font)); }
     ui::Runtime runtime{{.viewport = size, .text = &font}};
     enum class Owner { none, board, button };
     Owner owner = Owner::none;

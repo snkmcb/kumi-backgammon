@@ -23,9 +23,16 @@ inline UiDrawList Classic::frame(const Snapshot& s) {
     auto box = [&](Rect rect, Color c, float r = 0) {
         out.emplace_back(DrawRect{.rect = rect, .color = c, .corner_radius = r, .antialias = true});
     };
-    auto text = [&](float x, float y, const std::string& str, float em, Color c, bool center = false) {
-        if (center) x -= em * str.size() / 4;
-        out.emplace_back(DrawGlyphRun{{x, y}, checked(font.shape(str, {.size = em})), c});
+    auto text = [&](float x, float y, const std::string& str, float em, Color c, bool center = false,
+                    float width = 188) {
+        TextStyle style{.size = em, .weight = static_cast<uint16_t>(em >= 19 ? 600 : 400)};
+        auto run = checked(font.shape(str, style));
+        if (!center && run.metrics.size.width > width) {
+            style.size *= width / run.metrics.size.width;
+            run = checked(font.shape(str, style));
+        }
+        if (center) x -= run.metrics.size.width / 2;
+        out.emplace_back(DrawGlyphRun{{x, y}, std::move(run), c});
     };
     auto disc = [&](float x, float y, float r, Color c) { box({{x - r, y - r}, {2 * r, 2 * r}}, c, r); };
     auto shade = [&](Rect r, float radius, Color light, Color dark) {
@@ -116,7 +123,7 @@ inline UiDrawList Classic::frame(const Snapshot& s) {
         float y = grid.slot(player, 0).origin.y < 320 ? 9 : 598;
         checker(38, y + 16, player);
         auto label = cpuInk && player == Side::negative ? "Ink CPU" : name(player);
-        text(70, y, label + "   " + to_string(pips) + " pips", 24, paper);
+        text(70, y, label + "   " + to_string(pips) + " pips", 24, paper, false, 210);
     }
     for (int p = 0; p <= 25; ++p) {
         auto r = grid.slot(side, p);
@@ -129,7 +136,26 @@ inline UiDrawList Classic::frame(const Snapshot& s) {
         if (s.phase == Phase::moving && p == (preview ? grid.hit(cursor) : play.focus))
             out.emplace_back(DrawStroke{r, mint, 2, 6, 7, 3});
     }
-    text(788, 18, "Kumi Backgammon", 25, paper);
+    // Match the small Windows icon in logical units so the emblem scales with the HUD.
+    out.emplace_back(PushTransform{{.tx = 788, .ty = 14}});
+    box({{0, 0}, {32, 32}}, gold, 7);
+    box({{2, 2}, {28, 28}}, {.06f, .24f, .26f, 1}, 5);
+    auto point = [&](float x, float base, float tip, Color color) {
+        DrawPath triangle;
+        triangle.path.move_to({x - 6, base});
+        triangle.path.line_to({x, tip});
+        triangle.path.line_to({x + 6, base});
+        triangle.path.close();
+        triangle.fill = PathFill{color};
+        out.emplace_back(std::move(triangle));
+    };
+    point(9, 27, 3, {1, .46f, .26f, 1});
+    point(23, 5, 29, gold);
+    disc(9, 22, 6, paper);
+    disc(23, 10, 6, muted);
+    disc(23, 10, 4, ink);
+    out.emplace_back(PopTransform{});
+    text(826, 19, "Kumi Backgammon", 20, paper, false, 150);
     text(788, 53, material ? "Material / Single game" : "Classic / Single game", 16, muted);
     text(788, 90, s.winner ? name(side) + " wins!" : s.active ? name(side) + " to move" : "Opening roll", 25, gold);
     const auto& contests = play.game.contests();
@@ -210,8 +236,8 @@ inline UiDrawList Classic::frame(const Snapshot& s) {
     text(285, 10,
          reducedMotion ? "F1 Help   F Flip   M Board   R Motion off   Esc Cancel"
                        : "F1 Help   F Flip   M Board   R Motion on    Esc Cancel",
-         17, muted);
-    text(380, 598, hint, 22, mint);
+         17, muted, false, 465);
+    text(380, 598, hint, 22, mint, false, 360);
     auto hud = runtime.frame();
     out.insert(out.end(), hud.commands.begin(), hud.commands.end());
     for (auto& node : runtime.inspection().elements) {

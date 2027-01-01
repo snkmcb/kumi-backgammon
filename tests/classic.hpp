@@ -3,8 +3,19 @@
 void smoke(Desktop& win, Gpu& gpu) {
     using namespace bg;
     win.pump();
+    require(GetClassLongPtrW(win.handle, GCLP_HICON) && GetClassLongPtrW(win.handle, GCLP_HICONSM),
+            "window class icons");
     win.paint(gpu);
     auto& scene = win.scene;
+    require(!gpu.glyphPages.empty(), "HUD glyph atlas");
+    auto opening = scene.frame();
+    for (const auto& command : opening.commands) {
+        if (auto* label = std::get_if<DrawGlyphRun>(&command)) {
+            for (const auto& glyph : label->run.glyphs) require(glyph.id && glyph.font.value, "missing HUD glyph");
+            require(label->origin.x >= 0 && label->origin.x + label->run.metrics.size.width <= 1000,
+                    "HUD text overflow");
+        }
+    }
     auto& play = scene.play;
     auto snapshot = [&] { return play.game.snapshot(); };
     auto send = [&](UINT msg, WPARAM w = 0, LPARAM l = 0) {

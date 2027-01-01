@@ -8,7 +8,7 @@ Two players can [play on Windows](docs/development/checks.md#local-classic) and 
 
 ## Play on Windows
 
-Download a Windows x64 ZIP from [Releases](https://github.com/snkmcb/kumi-backgammon/releases) when available or [build it locally](docs/development/checks.md#windows-package), extract the entire archive and launch `classic.exe`. Keep the `shaders` folder beside it. Use a Vulkan 1.3 driver. The game starts in Material mode with English controls. Settings and games last only until exit.
+Download a Windows x64 ZIP from [Releases](https://github.com/snkmcb/kumi-backgammon/releases) or [build it locally](docs/development/checks.md#windows-package), extract the entire archive and launch `classic.exe`. Keep the `shaders` folder beside it. Use a Vulkan 1.3 driver. The game starts in Material mode with English controls. Settings and games last only until exit.
 
 Press Space to roll. Click or drag a checker to a highlighted destination, or cycle choices with Tab and select with Enter. Confirm each completed turn with Enter. U undoes one die before confirmation, F flips the board and N immediately starts a new game. Press F1 for help.
 

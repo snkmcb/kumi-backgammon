@@ -8,10 +8,6 @@ Start with the first entry in the highest available priority group. Move each en
 
 Use the committed game log. Round-trip settings and versioned replays across launches. Compare every restored turn, reject corrupt input without changing live state and keep history read-only.
 
-### BG-010 — Accessible HUD
-
-With the local game running, test English and Japanese, font fallback, narrow layouts, focus visibility and high DPI. Persist reduced motion with preferences and verify both modes with effects disabled.
-
 ## P2
 
 ### BG-011 — Cube and match play

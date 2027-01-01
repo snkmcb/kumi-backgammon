@@ -1,6 +1,6 @@
 # Kumihimo integration notes
 
-The [Windows experiment](../../experiments/composition) draws one procedural point and an overlapping button on the same Vulkan device. The [Classic prototype](checks.md#local-classic) shares the host and renders the full board through the same draw list. A separate Slang board pass, external surfaces, real fonts and the cost of drawing a full board remain open.
+The [Windows experiment](../../experiments/composition) draws one procedural point and an overlapping button on the same Vulkan device. The [Classic prototype](checks.md#local-classic) shares the host and renders the full board through the same draw list. A separate Slang board pass and external surfaces remain open.
 
 ## Reproduce the experiment
 
@@ -36,11 +36,23 @@ The 704 × 441 capture showed the triangle edges behind the translucent button. 
 
 ## Composition and lifetime
 
-- [Scene](../../experiments/composition/scene.hpp) mounts a view through `authoring::Runtime::load_view` and `mount`. It inserts a `DrawPath` before the commands from `Runtime::frame()`. Both shapes use the same logical coordinates. The button uses placeholder text. The point and its hit test share the same triangle.
+- [Scene](../../experiments/composition/scene.hpp) mounts a view through `authoring::Runtime::load_view` and `mount`. It inserts a `DrawPath` before the commands from `Runtime::frame()`. Both shapes use the same logical coordinates. The button uses the same embedded Inter font as the game. The point and its hit test share the same triangle.
 - [Gpu](../../src/platform/gpu.hpp) owns the Vulkan instance, Win32 surface, physical device selection, device, graphics/present queue, swapchain and render pass. It supplies borrowed objects and Slang-compiled primitive shaders through `VulkanContext`. One subpass clears the opaque BGRA8 sRGB image. `VulkanRenderer::set_target` and `submit` record both shapes into the host command buffer. The renderer owns its pipelines, descriptors and draw data.
 - The host waits for acquisition at color attachment output, submits once and presents on the same queue using a semaphore per swapchain image. The render pass transitions from undefined to present. Capture adds a transfer-source transition, copy to coherent memory and transition back before presentation. There is no offscreen composition image.
 - One submission can remain outstanding while events arrive. Before reusing the pool or acquisition semaphore the host waits on the fence and calls `retire`. Resize drains the device before replacing framebuffers, views, per-image semaphores and the swapchain. Minimized windows skip rendering. Close defers HWND destruction until the device is idle, the renderer has retired its work and the surface has been destroyed. This conservative path limits concurrency.
 - [Window](../../src/platform/window.hpp) divides client pixels by the rendering scale. `Runtime::dispatch` gets first refusal on press. The host captures the mouse and keeps the owner through release. Board drops over the inspected button bounds are rejected. Focus loss, capture loss, resizing and modal entry cancel the gesture. A native dialog owns focus until dismissal.
+
+### Game icon
+
+The [window class](../../src/platform/window.hpp) loads both system icon sizes from one resource. The HUD draws the two opposing points and checkers beside the title with paths and rounded rectangles. The existing drawing API covers the emblem without another texture binding. Both board modes passed validation and the [package checks](checks.md#windows-icon-and-social-preview) confirmed the native icons. No upstream change is needed.
+
+### Embedded text
+
+[Surface](../../src/platform/surface.hpp) registers the pinned default fonts with one builtin shaper per scene. The authored buttons and board labels share its Inter alias. Board labels use measured advances for centering and shrink to their available width. The system controls dialog still uses Segoe UI. The headless targets have no font dependency.
+
+Before the render pass, the host prepares a glyph atlas at the current scene scale. Each [GPU page](../../src/platform/glyph_page.hpp) stores 512 × 512 bytes of coverage. The image view maps red to alpha and supplies white RGB. The host reuses staging buffers and image bindings after fence completion and retirement, uploading fresh coverage for each used page. The renderer is destroyed before the pages. Multiple frames in flight would require separate resources per outstanding frame.
+
+The game and composition smoke tests passed with zero Vulkan validation errors on Windows x64 build 26300 and RTX A5000. Kumihimo v0.12.3 already exposes shaping, atlas preparation and image binding, so this integration needs no upstream change.
 
 ### Fractional scale
 

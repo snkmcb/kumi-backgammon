@@ -61,7 +61,7 @@ try {
 
 BG-005 passed locally on Windows x64 build 26300, MSVC 19.51, Vulkan SDK 1.4.350.0 and NVIDIA RTX A5000 with the offline Kumihimo v0.12.3 pin. Release passed all three headless suites. Simulated Win32 keys completed 137 individual moves and clicks alternating with drags on the flipped board completed 229. Ink won both games. Three rolls passed automatically. The test renders selected states including passes and wins. It also exercises a tie, two routes from 8 to 5, undo, repeated input, invalid drops, focus and capture loss, modal focus and resize. Both Classic and the 11-frame composition check finished with zero Vulkan validation errors.
 
-The [route screenshot](../images/classic.png) shows a 1200 × 768 client at 1.2 pixels per logical unit. Classic fits a 1000 × 640 layout to the client and uses English placeholder text. Very small windows shrink the text. Physical input, mixed-DPI monitors, other GPUs, localization and responsive reflow remain unverified.
+The [route screenshot](../images/classic.png) shows a 1200 × 768 client at 1.2 pixels per logical unit. Classic fits a 1000 × 640 layout to the client and uses [embedded Inter](integration.md#embedded-text) for the English HUD. The smoke test checks the opening glyphs and horizontal bounds. On Windows x64 build 26300 and RTX A5000, the validation run and extracted package produced identical Classic, Material and stack captures. Very small windows shrink the text. Physical input, mixed-DPI monitors, other GPUs, localization and responsive reflow remain unverified.
 
 BG-006 uses the same executable. The desktop check renders a stack of 15 opposite a full bar, resizes during a Material spin, skips to the rolled faces and switches boards during route selection. The flipped pointer game runs twice with the same dice and choice seeds. The second run compares every command snapshot and the final result against Classic. On the Windows configuration below, both runs finished in 229 moves with Ink winning. The keyboard game took 137 moves. All three core suites passed and the desktop check reported zero validation errors. The 1200 x 768 captures show both counts of 15 and the opening 2-1 roll. Smaller displays and physical input remain unverified.
 
@@ -90,7 +90,7 @@ Treat 1920×1080 at 60 fps as a provisional target. Record the build revision, O
 
 Run `./build/composition/experiments/composition/Release/classic.exe --benchmark` in the same desktop environment. This uses a timestamp-capable graphics queue with validation disabled. Each mode warms up for 30 frames, waits for input for two seconds, forces 120 opening-board redraws and plays two games with dice seed 7 and choice seed 42. Each command contributes one frame, so the test samples rolls without waiting for spins to finish.
 
-Local Release build based on `a5a085c` with BG-006 changes, Windows x64 build 26300, Ryzen 9 7950X, RTX A5000 driver 597.16, Vulkan SDK 1.4.350.0, Kumihimo `2a354a5d`, 1920 x 1080 windowed FIFO, one submission in flight. Values are p50 / p95. CPU wall time includes acquisition and presentation waits. GPU timestamps bracket the render pass. Neither includes the following host fence wait.
+These timings predate embedded fonts and atlas uploads. Local Release build based on `a5a085c` with BG-006 changes, Windows x64 build 26300, Ryzen 9 7950X, RTX A5000 driver 597.16, Vulkan SDK 1.4.350.0, Kumihimo `2a354a5d`, 1920 x 1080 windowed FIFO, one submission in flight. Values are p50 / p95. CPU wall time includes acquisition and presentation waits. GPU timestamps bracket the render pass. Neither includes the following host fence wait.
 
 | Mode and workload | Frames | CPU ms | GPU ms | Draw calls |
 | --- | ---: | ---: | ---: | ---: |
@@ -100,6 +100,14 @@ Local Release build based on `a5a085c` with BG-006 changes, Windows x64 build 26
 | Material replay | 858 | 16.50 / 16.55 | 1.75 / 3.44 | 652 / 679 |
 
 Both modes submitted zero frames during the two-second idle observation. Renderer upload volume was 8,640 bytes at both percentiles for all four runs. Resident memory and idle CPU/GPU utilization percentages were not measured. The 15-checker stress position is a separate visual check.
+
+## Windows icon and social preview
+
+The desktop targets embed the checked-in [ICO](../../src/platform/resources/backgammon.ico). The build needs no Python or loose artwork. Edit the [regular SVG](../../src/platform/resources/backgammon.svg) for sizes above 32 pixels and the [small SVG](../../src/platform/resources/backgammon-small.svg) for 16 through 32 pixels. Keep the procedural emblem in [board.hpp](../../src/ui/board.hpp) aligned with the small design.
+
+The [preview SVG](../assets/social-preview.svg) uses the regular icon and a vector illustration of one six-point table. The two title lines share one 72 px Georgia Bold style. Keep at least 100 px of clear space around the main artwork. On Windows with Georgia Bold, Segoe UI Semibold and `resvg-py==0.6.0` installed, run `python docs/assets/render.py` from the repository root. Include the regenerated ICO and [1280 × 640 GitHub preview](../assets/social-preview.png) with the sources. Check the preview at half size for title spacing and legibility.
+
+The ICO contains ten PNGs at 16, 20, 24, 32, 40, 48, 64, 96, 128 and 256 pixels. On Windows x64 build 26300, shell extraction returned 32 and 16 pixel icons from the packaged executable. The desktop smoke test found both window class handles. Explorer, the taskbar, Alt+Tab and mixed-DPI presentation still need visual checks.
 
 ## Windows package
 
@@ -115,19 +123,31 @@ cpack --config build/package/CPackConfig.cmake -C Release -B build/package
 ./tests/package.ps1 -Archive build/package/KumiBackgammon-Windows-x64.zip
 ```
 
-The [package test](../../tests/package.ps1) checks the file list and launches the extracted executable from a separate temporary directory with a system-only PATH and Vulkan environment overrides removed. It keeps the ZIP contents, smoke log and three captures under the printed temporary path. Use only a trusted local build. The `--package-smoke` option runs the same simulated games and restart checks as `--smoke` with Vulkan validation disabled.
+The [package test](../../tests/package.ps1) checks the file list and launches the extracted executable from a separate temporary directory with a system-only PATH and Vulkan environment overrides removed. It keeps the ZIP contents, smoke log and three captures under the printed temporary path. Use only trusted builds. For a published ZIP, pass its release asset digest without the `sha256:` prefix to `-ExpectedSha256`. A mismatch stops the test before extraction. The `--package-smoke` option runs the same simulated games and restart checks as `--smoke` with Vulkan validation disabled.
 
 ### Tagged Windows releases
 
-Run [Windows application](../../.github/workflows/windows.yml) manually to build a candidate without publishing. The Windows job checks the Vulkan SDK installer hash, builds Release x64, runs CTest and checks all 11 extracted files with `-ContentsOnly`. Download the `windows-x64` artifact and run the full package test on a Vulkan desktop using the inner game ZIP. Hosted CI skips GPU playback.
+Run [Windows application](../../.github/workflows/windows.yml) manually to build a candidate without publishing. The Windows job checks the Vulkan SDK installer hash, builds Release x64, runs CTest and checks all 13 extracted files including both font licenses with `-ContentsOnly`. Download the `windows-x64` artifact and run the full package test on a Vulkan desktop using the inner game ZIP. Hosted CI skips GPU playback.
 
 Complete the [release review](#release-review) before pushing a tag. A push of a three-part numeric tag such as `v1.2.3` triggers the same build and publishes its ZIP as `KumiBackgammon-v1.2.3-Windows-x64.zip` with generated GitHub release notes. Only the publishing job receives write permission. It checks that the tag still resolves to the tested commit. Branch pushes, tag deletions, prerelease suffixes and manual runs do not publish.
+
+### v0.1.0 package review
+
+The [manual build](https://github.com/snkmcb/kumi-backgammon/actions/runs/53113717496) and [tag workflow](https://github.com/snkmcb/kumi-backgammon/actions/runs/53114433068) succeeded. The [published ZIP](https://github.com/snkmcb/kumi-backgammon/releases/tag/v0.1.0) for commit `3a73610` matched the GitHub asset digest below.
+
+Both extracted packages passed on Windows x64 build 26300 with an NVIDIA RTX A5000 and validation disabled. Each contained all 11 expected files. Each run completed 137 keyboard moves, two 229-move pointer games, five passes and a 54-turn CPU game. The logs, three BMP captures and ten non-executable package files matched byte for byte. The executables differed in four bytes across two timestamp fields.
+
+This machine has the Vulkan SDK installed. To repeat on a Windows x64 desktop with a Vulkan 1.3 driver and no developer tools, copy the current `tests/package.ps1` and the release ZIP into the same folder. Run PowerShell there and retain the printed review directory. Record the OS build, GPU, driver and any errors.
+
+```powershell
+./package.ps1 -Archive ./KumiBackgammon-v0.1.0-Windows-x64.zip -ExpectedSha256 046662e56168f9644f6cbd15058fe6c16beb2cc04c3971f05c89733f5185c4fd
+```
 
 ### BG-008 CPU package review
 
 Windows x64 build 26300, MSVC 19.51, RTX A5000 and the local Kumihimo pin. All four Release suites and format checks passed. The evaluator won 32 of 32 games against random complete paths across seeds 0 through 15 with sides swapped. This is a regression sample. The response tests cover cancellation, undo, repeated openings, wrong sides and incomplete paths.
 
-The extracted ZIP and Vulkan validation runs each completed three local games, five passes and a 54-turn CPU game. The validation run reported zero errors. The host uses the existing command and drawing interfaces, so no Kumihimo change is needed. Hosted Actions, publication and a machine without developer tools remain unverified.
+The extracted ZIP and Vulkan validation runs each completed three local games, five passes and a 54-turn CPU game. The validation run reported zero errors. The host uses the existing command and drawing interfaces, so no Kumihimo change is needed. See the [v0.1.0 review](#v010-package-review) for hosted builds and publication.
 
 ### BG-007 local review
 
@@ -135,7 +155,7 @@ Release based on `6ef7d77` with BG-007 changes, Windows x64 build 26300, NVIDIA 
 
 All three core suites passed. The extracted package contained 11 files, including the embedded-view executable, five shaders, player guide and license material. Direct DLL imports were USER32, KERNEL32 and vulkan-1. The extracted run and the validation run each logged 137 keyboard moves, two 229-move pointer games, three Ink wins and five passes. Restart checks passed. All three BMPs matched byte for byte across runs. The validation run reported zero errors.
 
-This host had the SDK installed. A machine without developer tools, other drivers and physical input remain unverified. No settings or game state persist across launches. Public distribution still needs product name and trademark review and confirmation of redistribution terms.
+This host had the SDK installed. A machine without developer tools, other drivers and physical input remain unverified. No settings or game state persist across launches. See [current tasks](../planning/current.md) for outstanding review items.
 
 ## Release review
 

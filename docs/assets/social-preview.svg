@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="640" viewBox="0 0 1280 640">
+  <title>Kumi Backgammon for Windows</title>
+  <defs>
+    <linearGradient id="paper" x2="1" y2="1">
+      <stop stop-color="#fff9eb"/><stop offset="1" stop-color="#f2e5cb"/>
+    </linearGradient>
+    <linearGradient id="wood" x2=".35" y2="1">
+      <stop stop-color="#ad613c"/><stop offset=".55" stop-color="#88432a"/><stop offset="1" stop-color="#602d20"/>
+    </linearGradient>
+    <linearGradient id="felt" x2=".6" y2="1">
+      <stop stop-color="#26635e"/><stop offset="1" stop-color="#103942"/>
+    </linearGradient>
+    <linearGradient id="cream" x2=".3" y2="1">
+      <stop stop-color="#fffef1"/><stop offset="1" stop-color="#ffdfaa"/>
+    </linearGradient>
+    <linearGradient id="ink" x2=".4" y2="1">
+      <stop stop-color="#36536b"/><stop offset="1" stop-color="#091529"/>
+    </linearGradient>
+    <filter id="lift" x="-.3" y="-.3" width="1.6" height="1.6">
+      <feGaussianBlur stdDeviation="13"/>
+    </filter>
+    <g id="ivory">
+      <circle cy="5" r="31" fill="#091c25" opacity=".48"/>
+      <circle cy="2" r="30" fill="#ab6539"/>
+      <circle r="29" fill="url(#cream)" stroke="#fff7da" stroke-width="2"/>
+      <circle r="21" fill="url(#cream)" stroke="#d9a56a" stroke-width="2.5"/>
+    </g>
+    <g id="dark">
+      <circle cy="5" r="31" fill="#091c25" opacity=".48"/>
+      <circle cy="2" r="30" fill="#081429"/>
+      <circle r="29" fill="url(#ink)" stroke="#92b3ba" stroke-width="2"/>
+      <circle r="21" fill="url(#ink)" stroke="#587891" stroke-width="2.5"/>
+    </g>
+    <g id="points">
+      <path fill="#ec8757" d="M0 0H70L35 175Z M140 0H210L175 175Z M280 0H350L315 175Z"/>
+      <path fill="#f7d79c" d="M70 0H140L105 175Z M210 0H280L245 175Z M350 0H420L385 175Z"/>
+    </g>
+    <g id="die">
+      <rect x="-25" y="-20" width="50" height="50" rx="9" fill="#071c27" opacity=".55"/>
+      <rect x="-25" y="-22" width="50" height="50" rx="9" fill="#c58550"/>
+      <rect x="-25" y="-25" width="50" height="50" rx="9" fill="url(#cream)"/>
+      <circle cx="-13" cy="-13" r="4.5"/><circle cx="13" cy="13" r="4.5"/>
+    </g>
+  </defs>
+  <rect width="1280" height="640" fill="url(#paper)"/>
+  <image xlink:href="../../src/platform/resources/backgammon.svg" x="110" y="121" width="80" height="80"/>
+  <g font-family="Segoe UI" font-weight="600">
+    <text x="214" y="169" font-size="20" letter-spacing="4" fill="#99502c">WINDOWS</text>
+    <text x="112" y="498" font-size="28" fill="#385e60">Play a friend or take on CPU Ink</text>
+  </g>
+  <g font-family="Georgia" font-size="72" font-weight="bold" fill="#102f3a">
+    <text x="108" y="316">Kumi</text>
+    <text x="108" y="404">Backgammon</text>
+  </g>
+  <!-- One six-point table, inset 112 px from the right edge. -->
+  <g transform="translate(736 102) scale(.923077)">
+    <rect x="3" y="15" width="462" height="460" rx="28" fill="#281412" opacity=".3" filter="url(#lift)"/>
+    <rect y="5" width="468" height="468" rx="28" fill="#462318"/>
+    <rect width="468" height="468" rx="28" fill="url(#wood)"/>
+    <rect x="10" y="10" width="448" height="448" rx="19" fill="none" stroke="#f2bc6b" stroke-width="2"/>
+    <rect x="22" y="22" width="424" height="424" rx="5" fill="#402316"/>
+    <g transform="translate(24 24)">
+      <rect width="420" height="420" fill="url(#felt)"/>
+      <use xlink:href="#points"/>
+      <use xlink:href="#points" transform="translate(420 420) rotate(180)"/>
+      <use xlink:href="#dark" x="315" y="34"/>
+      <use xlink:href="#dark" x="315" y="97"/>
+      <use xlink:href="#ivory" x="35" y="34"/>
+      <use xlink:href="#ivory" x="35" y="97"/>
+      <use xlink:href="#ivory" x="35" y="160"/>
+      <use xlink:href="#dark" x="105" y="386"/>
+      <use xlink:href="#dark" x="105" y="323"/>
+      <use xlink:href="#ivory" x="385" y="386"/>
+      <use xlink:href="#ivory" x="385" y="323"/>
+      <use xlink:href="#ivory" x="385" y="260"/>
+      <g fill="#102339">
+        <use xlink:href="#die" transform="translate(174 204) rotate(-12)"/>
+        <g transform="translate(245 216) rotate(12)">
+          <use xlink:href="#die"/>
+          <circle cx="13" cy="-13" r="4.5"/><circle cx="-13" cy="13" r="4.5"/><circle r="4.5"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

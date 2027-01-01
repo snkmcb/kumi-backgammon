@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Kumi Backgammon</title>
+  <defs>
+    <linearGradient id="felt" x2=".4" y2="1">
+      <stop stop-color="#24605c"/><stop offset="1" stop-color="#0c3038"/>
+    </linearGradient>
+    <linearGradient id="brass" x2=".4" y2="1">
+      <stop stop-color="#fff0bf"/><stop offset=".5" stop-color="#e9ae57"/><stop offset="1" stop-color="#b96735"/>
+    </linearGradient>
+    <linearGradient id="ivory" x2=".3" y2="1">
+      <stop stop-color="#fffef3"/><stop offset="1" stop-color="#ffdfaa"/>
+    </linearGradient>
+    <linearGradient id="ink" x2=".3" y2="1">
+      <stop stop-color="#36526a"/><stop offset="1" stop-color="#0d182b"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="248" height="248" rx="48" fill="url(#brass)" stroke="#122639" stroke-width="6"/>
+  <rect x="15" y="15" width="226" height="226" rx="38" fill="url(#felt)" stroke="#743c22" stroke-width="4"/>
+  <path d="M31 218 74 32 117 218Z" fill="#ee7845"/>
+  <path d="M139 38 182 224 225 38Z" fill="#ffda91"/>
+  <path d="M128 110 141 128 128 146 115 128Z" fill="#ffda91"/>
+  <g transform="translate(74 171)">
+    <circle cy="6" r="49" fill="#743c22"/>
+    <circle r="47" fill="url(#ivory)" stroke="#fff6e0" stroke-width="4"/>
+    <circle r="35" fill="url(#ivory)" stroke="#d89c58" stroke-width="5"/>
+  </g>
+  <g transform="translate(182 79)">
+    <circle cy="6" r="49" fill="#091523"/>
+    <circle r="47" fill="url(#ink)" stroke="#b8d5d5" stroke-width="4"/>
+    <circle r="35" fill="url(#ink)" stroke="#62829a" stroke-width="5"/>
+  </g>
+</svg>
