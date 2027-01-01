@@ -12,6 +12,8 @@ After both board modes work, run the [release review](../development/checks.md#r
 - Before publishing, confirm the product name, trademark review and redistribution terms. Repeat the extracted test on a machine without developer tools.
 - The host packages the existing [embedded views](../development/integration.md) and shaders. No new Kumihimo request is needed.
 
+The [tag workflow](../development/checks.md#tagged-windows-releases) and local CPU package are ready for review. Run the manual workflow and finish the outstanding release review before pushing a release tag.
+
 <!--
 ### BG-NNN — Title
 

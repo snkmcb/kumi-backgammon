@@ -105,8 +105,7 @@ inline UiDrawList Classic::frame(const Snapshot& s) {
     }
     for (Side player : {Side::positive, Side::negative}) {
         auto tray = s.board.tray(player);
-        int pips = 25 * tray.bar;
-        for (int i = 1; i <= 24; ++i) pips += i * std::max(0, s.board.points[index_of(player, i)] * sign(player));
+        int pips = s.board.pips(player);
         for (int p : {0, 25}) {
             auto [x, y] = grid.slot(player, p).origin;
             int count = p ? tray.bar : tray.off;
@@ -116,7 +115,8 @@ inline UiDrawList Classic::frame(const Snapshot& s) {
         }
         float y = grid.slot(player, 0).origin.y < 320 ? 9 : 598;
         checker(38, y + 16, player);
-        text(70, y, name(player) + "   " + to_string(pips) + " pips", 24, paper);
+        auto label = cpuInk && player == Side::negative ? "Ink CPU" : name(player);
+        text(70, y, label + "   " + to_string(pips) + " pips", 24, paper);
     }
     for (int p = 0; p <= 25; ++p) {
         auto r = grid.slot(side, p);
@@ -136,6 +136,10 @@ inline UiDrawList Classic::frame(const Snapshot& s) {
     std::string hint;
     if (s.phase == Phase::opening_roll) hint = contests.empty() ? "Space to roll" : "Tie! Space to reroll";
     if (s.phase == Phase::await_roll) hint = "Space to roll";
+    if (cpuInk && s.phase == Phase::await_roll && history.size() >= 2 && history[history.size() - 2].steps.empty())
+        hint = "Ivory passed. Space to roll";
+    if (s.phase == Phase::opening_roll)
+        text(788, 255, cpuInk ? "C: Switch to two players" : "C: Play against CPU", 16, paper);
     if (s.phase == Phase::await_commit) hint = "Enter to confirm   U to undo";
     if (s.phase == Phase::game_over) hint = "N for new game";
     if (s.phase == Phase::moving) hint = play.selected < 0 ? "Select source" : "Select destination";

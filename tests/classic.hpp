@@ -206,6 +206,27 @@ void smoke(Desktop& win, Gpu& gpu) {
     }
     require(passes > 0, "no forced pass exercised");
     std::cout << passes << " passes\n";
+    key('N');
+    key('C');
+    scene.rng.seed(8);
+    for (int n = 0; !snapshot().winner; ++n) {
+        require(n < 3000 && snapshot().active != Side::negative, "CPU handoff");
+        if (snapshot().phase == Phase::moving || snapshot().phase == Phase::await_commit)
+            key(VK_RETURN);
+        else
+            key(VK_SPACE);
+        if (n == 10) {
+            key('C');
+            require(scene.cpuInk, "CPU changed midgame");
+            win.paint(gpu);
+        }
+    }
+    win.paint(gpu);
+    std::cout << "CPU game turns " << play.game.history().size() << '\n';
+    key('N');
+    require(scene.cpuInk && snapshot() == Snapshot{}, "CPU restart");
+    key('C');
+    require(!scene.cpuInk, "local mode");
 }
 
 void benchmark(Desktop& win, Gpu& gpu) {

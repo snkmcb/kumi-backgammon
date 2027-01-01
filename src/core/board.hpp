@@ -25,6 +25,7 @@ struct Board {
 
     static Board opening();
     bool valid() const;
+    int pips(Side) const;
     bool operator==(const Board&) const = default;
 
     Trays& tray(Side side) { return trays.at(static_cast<std::size_t>(side)); }

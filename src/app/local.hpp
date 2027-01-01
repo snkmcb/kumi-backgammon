@@ -1,5 +1,5 @@
 #pragma once
-#include "core/game.hpp"
+#include "ai/cpu.hpp"
 #include <algorithm>
 #include <stdexcept>
 
@@ -9,6 +9,21 @@ struct Local {
     int focus = 24, selected = -1;
     Paths routes, alternatives;
     int route = 0;
+    std::stop_source cpu;
+
+    bool applyCpu(const CpuTurn& turn) {
+        auto s = game.snapshot();
+        if (turn.cancellation != cpu.get_token() || turn.cancellation.stop_requested() || s.revision != turn.revision ||
+            s.active != turn.side || s.phase != Phase::moving || !s.pending.empty())
+            return false;
+        const auto& paths = game.turn_paths();
+        if (std::find(paths.begin(), paths.end(), turn.steps) == paths.end()) return false;
+        for (auto step : turn.steps)
+            if (!game.move(s.revision++, turn.side, step)) throw std::logic_error("invalid CPU move");
+        if (!game.confirm(s.revision, turn.side)) throw std::logic_error("incomplete CPU turn");
+        refresh();
+        return true;
+    }
 
     void clear() {
         routes.clear();

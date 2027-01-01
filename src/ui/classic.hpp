@@ -22,7 +22,20 @@ struct Classic : Surface {
         return std::clamp(std::chrono::duration<float>(land - now).count() / .32f, 0.f, 1.f);
     }
     Local play;
+    bool cpuInk = false;
     std::mt19937 rng{std::random_device{}()};
+    Roll dice() {
+        std::uniform_int_distribution<int> die(1, 6);
+        return {die(rng), die(rng)};
+    }
+    void reply() {
+        if (!cpuInk || play.game.snapshot().active != Side::negative) return;
+        if (play.game.snapshot().phase == Phase::await_roll) play.roll(dice());
+        auto s = play.game.snapshot();
+        if (s.phase != Phase::moving) return; // Automatic pass.
+        auto turn = choose_turn(s, play.game.turn_paths(), play.cpu.get_token());
+        if (!turn || !play.applyCpu(*turn)) throw std::logic_error("CPU turn rejected");
+    }
     bool flipped = false, dragging = false;
     int pressed = -1;
     Point cursor{}, start{}, offset{};
@@ -74,23 +87,28 @@ struct Classic : Surface {
                 break;
             case 'N':
                 spinning = false;
+                play.cpu.request_stop();
                 play = Local{};
+                break;
+            case 'C':
+                if (phase == Phase::opening_roll) cpuInk = !cpuInk;
                 break;
             case 'F':
                 flipped = !flipped;
                 break;
             case VK_SPACE:
                 if (phase == Phase::opening_roll || phase == Phase::await_roll) {
-                    std::uniform_int_distribution<int> die(1, 6);
-                    play.roll({die(rng), die(rng)});
+                    play.roll(dice());
+                    reply();
                     spinning = material && !reducedMotion && play.game.snapshot().dice.has_value();
                     land = Clock::now() + std::chrono::milliseconds(320);
                 }
                 break;
             case VK_RETURN:
-                if (phase == Phase::await_commit)
+                if (phase == Phase::await_commit) {
                     play.confirm();
-                else if (!play.alternatives.empty())
+                    reply();
+                } else if (!play.alternatives.empty())
                     play.applyRoute();
                 else if (phase == Phase::moving)
                     play.choose(play.focus);

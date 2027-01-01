@@ -34,6 +34,8 @@ public:
     const std::vector<Roll>& contests() const { return contests_; }
     const std::vector<Turn>& history() const { return history_; }
     Path choices() const;
+    // Full paths from the start of the roll, before any pending steps.
+    const Paths& turn_paths() const { return paths_; }
     Paths routes(int from) const;
 
     // One die per player, positive first. Ties require another contest.
