@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.20)
 project(KumiBackgammon LANGUAGES CXX)
 
+include(cmake/Formatting.cmake)
+
 option(BG_COMPOSITION "Build the Windows Vulkan composition experiment" OFF)
 option(BG_PACKAGE "Build a standalone Windows ZIP with CPack" OFF)
 if(BG_PACKAGE)

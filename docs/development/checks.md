@@ -2,6 +2,18 @@
 
 The core builds independently. The Windows desktop targets and ZIP package are optional.
 
+## Format C++
+
+Use [clang-format 23.1.1](../../.clang-format-version) with the shared [style](../../.clang-format). If CMake finds clang-format during configuration, it adds two targets for `.cpp` and `.hpp` files under `src/`, `tests/` and `experiments/`. The desktop build is optional.
+
+```sh
+cmake -S . -B build
+cmake --build build --config Release --target format
+cmake --build build --config Release --target format-check
+```
+
+`format` rewrites the files. `format-check` reports differences without editing them. Reconfigure after installing clang-format.
+
 ## Headless checks
 
 Use CMake 3.20 or newer and a C++20 compiler. From the repository root run
