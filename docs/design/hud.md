@@ -6,11 +6,14 @@ The player should always be able to tell whose turn it is, which dice remain and
 
 The game starts in Material mode. Both modes share the controls below. Board and motion settings last until the application exits.
 
+Press C during the opening contest to switch between two local players and CPU Ink. New games keep this choice. In CPU mode you play Ivory. Ink takes the opening dice if it wins the contest, then rolls and plays automatically after each Ivory turn or forced pass.
+
 Ivory rolls first in the opening contest. Ink rolls second. One press rolls both dice. Point numbers follow the mover, from 24 toward 1. Gold dots mark sources, a gold outline marks selection, mint dots mark destinations and a dashed outline shows focus. Dim dice have been used. The sidebar shows the last committed turn and pending steps.
 
 | Action | Keyboard | Mouse |
 | --- | --- | --- |
 | Switch between Material and Classic | M | Keyboard only |
+| Toggle CPU Ink during the opening contest | C | Keyboard only |
 | Toggle reduced motion | R | Keyboard only |
 | Roll or reroll a tie | Space | Roll |
 | Move | Arrows or Tab cycle legal choices. Enter selects each endpoint. | Click both endpoints or drag from source to destination. |

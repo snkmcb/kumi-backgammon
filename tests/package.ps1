@@ -1,5 +1,5 @@
 # Run only on the locally built ZIP. Keep the extracted files, log and captures for review.
-param([Parameter(Mandatory)][string]$Archive)
+param([Parameter(Mandatory)][string]$Archive, [switch]$ContentsOnly)
 
 $ErrorActionPreference = 'Stop'
 $root = Join-Path ([IO.Path]::GetTempPath()) ("Kumi Backgammon " + [guid]::NewGuid())
@@ -18,6 +18,8 @@ if ($files.Count -ne $expected.Count) { throw "Unexpected package contents" }
 foreach ($name in $expected) {
     if ((Get-Item -LiteralPath "$game/$name").Length -le 0) { throw "Empty file $name" }
 }
+
+if ($ContentsOnly) { return }
 
 $start = [Diagnostics.ProcessStartInfo]::new("$game/classic.exe", '--package-smoke')
 $start.UseShellExecute = $false

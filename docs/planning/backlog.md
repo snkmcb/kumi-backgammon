@@ -4,10 +4,6 @@ Start with the first entry in the highest available priority group. Move each en
 
 ## P1
 
-### BG-008 — CPU opponent
-
-Start from complete legal turns. Compare a random baseline with a lightweight evaluator in seeded games. Check cancellation, outdated responses and hidden future rolls against the [CPU contract](../design/architecture.md#cpu-player).
-
 ### BG-009 — Preferences and replay
 
 Use the committed game log. Round-trip settings and versioned replays across launches. Compare every restored turn, reject corrupt input without changing live state and keep history read-only.

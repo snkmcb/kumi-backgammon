@@ -1,6 +1,6 @@
 # Kumi Backgammon documentation
 
-Two players can share a Windows PC for one cubeless game. Start with the [controls](design/hud.md#playing-classic) or [build the game](development/checks.md#local-classic). For a GPU-free introduction, [replay complete games in the core tests](development/checks.md#headless-checks).
+Play a cubeless game on Windows against another local player or CPU Ink. Start with the [controls](design/hud.md#playing-classic) or [build the game](development/checks.md#local-classic). For a GPU-free introduction, [replay complete games in the core tests](development/checks.md#headless-checks).
 
 ## Planning
 

@@ -24,6 +24,15 @@ Board Board::opening() {
     return board;
 }
 
+int Board::pips(Side side) const {
+    int total = 25 * tray(side).bar;
+    for (int p = 1; p <= 24; ++p) {
+        int count = points[index_of(side, p)] * sign(side);
+        if (count > 0) total += p * count;
+    }
+    return total;
+}
+
 bool Board::valid() const {
     for (Side side : {Side::positive, Side::negative}) {
         auto [bar, off] = tray(side);

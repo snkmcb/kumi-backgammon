@@ -117,6 +117,18 @@ cpack --config build/package/CPackConfig.cmake -C Release -B build/package
 
 The [package test](../../tests/package.ps1) checks the file list and launches the extracted executable from a separate temporary directory with a system-only PATH and Vulkan environment overrides removed. It keeps the ZIP contents, smoke log and three captures under the printed temporary path. Use only a trusted local build. The `--package-smoke` option runs the same simulated games and restart checks as `--smoke` with Vulkan validation disabled.
 
+### Tagged Windows releases
+
+Run [Windows application](../../.github/workflows/windows.yml) manually to build a candidate without publishing. The Windows job checks the Vulkan SDK installer hash, builds Release x64, runs CTest and checks all 11 extracted files with `-ContentsOnly`. Download the `windows-x64` artifact and run the full package test on a Vulkan desktop using the inner game ZIP. Hosted CI skips GPU playback.
+
+Complete the [release review](#release-review) before pushing a tag. A push of a three-part numeric tag such as `v1.2.3` triggers the same build and publishes its ZIP as `KumiBackgammon-v1.2.3-Windows-x64.zip` with generated GitHub release notes. Only the publishing job receives write permission. It checks that the tag still resolves to the tested commit. Branch pushes, tag deletions, prerelease suffixes and manual runs do not publish.
+
+### BG-008 CPU package review
+
+Windows x64 build 26300, MSVC 19.51, RTX A5000 and the local Kumihimo pin. All four Release suites and format checks passed. The evaluator won 32 of 32 games against random complete paths across seeds 0 through 15 with sides swapped. This is a regression sample. The response tests cover cancellation, undo, repeated openings, wrong sides and incomplete paths.
+
+The extracted ZIP and Vulkan validation runs each completed three local games, five passes and a 54-turn CPU game. The validation run reported zero errors. The host uses the existing command and drawing interfaces, so no Kumihimo change is needed. Hosted Actions, publication and a machine without developer tools remain unverified.
+
 ### BG-007 local review
 
 Release based on `6ef7d77` with BG-007 changes, Windows x64 build 26300, NVIDIA RTX A5000 driver 597.16, MSVC 19.51, CMake 4.4.3, Vulkan SDK 1.4.350.0 and Kumihimo `2a354a5d`. The local ZIP had SHA-256 `C68CD806E3DA5FEC5EE661EC127DE8D0B7C5DDDFE366C9C4C47710BAFC9D45FB`.
