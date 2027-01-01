@@ -14,8 +14,7 @@ struct Scene : Surface {
     float deviceScale(float dpi, unsigned, unsigned) const { return dpi; }
     bool key(unsigned key) { return key == 27; }
     Scene() {
-        checked(runtime.command(std::move(ui::Command("point.flip", "Flip").run(
-            [this](ui::Change&) { ++clicks; }))));
+        checked(runtime.command(std::move(ui::Command("point.flip", "Flip").run([this](ui::Change&) { ++clicks; }))));
         auto view = checked(ui::Runtime::load_view(probeView, "probe.kumihimo"));
         checked(runtime.mount(view));
     }
@@ -41,7 +40,7 @@ struct Scene : Surface {
         point.path.line_to({x + half, y});
         point.path.line_to({x, y + height});
         point.path.close();
-        point.fill = PathFill{drops % 2 ? Color{.33f,.83f,.74f,1} : Color{1,.63f,.34f,1}};
+        point.fill = PathFill{drops % 2 ? Color{.33f, .83f, .74f, 1} : Color{1, .63f, .34f, 1}};
         auto list = runtime.frame();
         list.commands.insert(list.commands.begin(), std::move(point));
         return list;
@@ -49,7 +48,8 @@ struct Scene : Surface {
 
     void down(Point p) {
         cancel();
-        if (send(PointerDown{mouse, p})) owner = Owner::button;
+        if (send(PointerDown{mouse, p}))
+            owner = Owner::button;
         else {
             send(PointerCancel{mouse});
             if (triangle().contains(p)) owner = Owner::board;
@@ -64,8 +64,7 @@ struct Scene : Surface {
             for (const auto& node : runtime.inspection().elements) {
                 if (node.id != "flip" || !node.geometry) continue;
                 auto [o, s] = node.geometry->border_box;
-                if (p.x < o.x || p.x >= o.x + s.width || p.y < o.y || p.y >= o.y + s.height)
-                    ++drops;
+                if (p.x < o.x || p.x >= o.x + s.width || p.y < o.y || p.y >= o.y + s.height) ++drops;
             }
         }
         owner = Owner::none;

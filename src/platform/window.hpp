@@ -4,8 +4,7 @@
 #include <windowsx.h>
 
 namespace host {
-template<class Scene>
-struct Window {
+template<class Scene> struct Window {
     Scene scene;
     HWND handle{};
     bool resized = true, closing = false, repaint = true;
@@ -33,8 +32,9 @@ struct Window {
     static LRESULT CALLBACK route(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
         auto self = reinterpret_cast<Window*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
         if (self) {
-            try { return self->event(msg, w, l); }
-            catch (...) {
+            try {
+                return self->event(msg, w, l);
+            } catch (...) {
                 self->failure = std::current_exception();
                 self->closing = true;
                 return 0;
@@ -50,9 +50,8 @@ struct Window {
         wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
         wc.lpszClassName = L"KumiComposition";
         require(RegisterClassW(&wc), "register window");
-        handle = CreateWindowW(wc.lpszClassName, title,
-            WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, width, height,
-            nullptr, nullptr, wc.hInstance, nullptr);
+        handle = CreateWindowW(wc.lpszClassName, title, WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, width,
+                               height, nullptr, nullptr, wc.hInstance, nullptr);
         require(handle != nullptr, "create window");
         SetWindowLongPtrW(handle, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(this));
         ShowWindow(handle, SW_SHOWNOACTIVATE);
@@ -68,39 +67,59 @@ struct Window {
     LRESULT event(UINT msg, WPARAM w, LPARAM l) {
         Point p{GET_X_LPARAM(l) / scene.scale, GET_Y_LPARAM(l) / scene.scale};
         switch (msg) {
-        case WM_CLOSE: closing = true; break;
-        case WM_PAINT: ValidateRect(handle, nullptr); break;
-        case WM_SIZE: interrupt(); resized = true; break;
-        case WM_DPICHANGED: {
-            auto r = reinterpret_cast<RECT*>(l);
-            interrupt();
-            resized = true;
-            SetWindowPos(handle, nullptr, r->left, r->top, r->right-r->left, r->bottom-r->top,
-                         SWP_NOZORDER | SWP_NOACTIVATE);
-            break;
-        }
-        case WM_KILLFOCUS: case WM_CANCELMODE: interrupt(); break;
-        case WM_CAPTURECHANGED: scene.cancel(); break;
-        case WM_LBUTTONDOWN:
-            if (!resized) {
-                scene.down(p);
-                if (scene.owner != Scene::Owner::none) SetCapture(handle);
-            }
-            break;
-        case WM_MOUSEMOVE: scene.move(p); break;
-        case WM_LBUTTONUP: scene.up(p); interrupt(); break;
-        case WM_KEYDOWN:
-            if (l & (1 << 30)) break;
-            if (w == VK_F1) {
+            case WM_CLOSE:
+                closing = true;
+                break;
+            case WM_PAINT:
+                ValidateRect(handle, nullptr);
+                break;
+            case WM_SIZE:
                 interrupt();
-                require(DialogBoxParamW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(101), handle,
-                                                controls, reinterpret_cast<LPARAM>(this)) != -1, "controls dialog");
-                SetFocus(handle);
-            } else if (scene.owner != Scene::Owner::none) {
-                if (w == VK_ESCAPE) interrupt();
-            } else if (scene.key(unsigned(w))) closing = true;
-            break;
-        default: return DefWindowProcW(handle, msg, w, l);
+                resized = true;
+                break;
+            case WM_DPICHANGED: {
+                auto r = reinterpret_cast<RECT*>(l);
+                interrupt();
+                resized = true;
+                SetWindowPos(handle, nullptr, r->left, r->top, r->right - r->left, r->bottom - r->top,
+                             SWP_NOZORDER | SWP_NOACTIVATE);
+                break;
+            }
+            case WM_KILLFOCUS:
+            case WM_CANCELMODE:
+                interrupt();
+                break;
+            case WM_CAPTURECHANGED:
+                scene.cancel();
+                break;
+            case WM_LBUTTONDOWN:
+                if (!resized) {
+                    scene.down(p);
+                    if (scene.owner != Scene::Owner::none) SetCapture(handle);
+                }
+                break;
+            case WM_MOUSEMOVE:
+                scene.move(p);
+                break;
+            case WM_LBUTTONUP:
+                scene.up(p);
+                interrupt();
+                break;
+            case WM_KEYDOWN:
+                if (l & (1 << 30)) break;
+                if (w == VK_F1) {
+                    interrupt();
+                    require(DialogBoxParamW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(101), handle, controls,
+                                            reinterpret_cast<LPARAM>(this)) != -1,
+                            "controls dialog");
+                    SetFocus(handle);
+                } else if (scene.owner != Scene::Owner::none) {
+                    if (w == VK_ESCAPE) interrupt();
+                } else if (scene.key(unsigned(w)))
+                    closing = true;
+                break;
+            default:
+                return DefWindowProcW(handle, msg, w, l);
         }
         repaint = true;
         return 0;

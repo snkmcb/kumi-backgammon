@@ -12,7 +12,7 @@ Advance by observable results. See the [backlog](backlog.md) for individual chec
 
 ## Release scope
 
-Aim for a first public build after stages 2 and 3 pass the [release review](development.md#release-review). Identify single-game play and the absence of matches in the game and README. Stage 4 is the first major product goal. Keep the extensions off the critical path.
+Aim for a first public build after stages 2 and 3 pass the [release review](../development/checks.md#release-review). Identify single-game play and the absence of matches in the game and README. Stage 4 is the first major product goal. Keep the extensions off the critical path.
 
 ## Decisions to revisit
 

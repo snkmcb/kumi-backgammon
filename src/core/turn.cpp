@@ -5,9 +5,7 @@
 #include <utility>
 
 namespace bg {
-bool Roll::valid() const {
-    return first >= 1 && first <= 6 && second >= 1 && second <= 6;
-}
+bool Roll::valid() const { return first >= 1 && first <= 6 && second >= 1 && second <= 6; }
 
 std::vector<int> Roll::expanded() const {
     if (!valid()) throw std::invalid_argument("roll");
@@ -16,8 +14,10 @@ std::vector<int> Roll::expanded() const {
 }
 
 Board detail::advance(Board board, Side side, Step step) {
-    if (step.from == 25) --board.tray(side).bar;
-    else board.points[index_of(side, step.from)] -= sign(side);
+    if (step.from == 25)
+        --board.tray(side).bar;
+    else
+        board.points[index_of(side, step.from)] -= sign(side);
 
     if (step.to == 0) {
         ++board.tray(side).off;
@@ -63,9 +63,7 @@ void search(const Board& board, Side side, std::vector<int> dice, Path& path, Pa
     if (extended) return;
 
     // Compare complete routes only. A higher die breaks a one-step tie.
-    auto rank = [](const Path& route) {
-        return std::pair{route.size(), route.size() == 1 ? route.front().die : 0};
-    };
+    auto rank = [](const Path& route) { return std::pair{route.size(), route.size() == 1 ? route.front().die : 0}; };
     if (!best.empty() && rank(path) > rank(best.front())) best.clear();
     if (best.empty() || rank(path) == rank(best.front())) best.push_back(path);
 }
@@ -83,8 +81,7 @@ Paths legal_turns(const Board& board, Side side, Roll roll) {
 std::vector<Step> next_steps(const Paths& paths, const Path& prefix) {
     std::vector<Step> steps;
     for (const auto& route : paths) {
-        if (route.size() <= prefix.size() ||
-            !std::equal(prefix.begin(), prefix.end(), route.begin())) continue;
+        if (route.size() <= prefix.size() || !std::equal(prefix.begin(), prefix.end(), route.begin())) continue;
         Step step = route[prefix.size()];
         if (std::find(steps.begin(), steps.end(), step) == steps.end()) steps.push_back(step);
     }

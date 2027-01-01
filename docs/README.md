@@ -1,17 +1,22 @@
-# Kumi Backgammon
+# Kumi Backgammon documentation
 
-Like [Kumi Klondike](https://github.com/snkmcb/kumi-klondike), this game exists to improve [Kumihimo](https://github.com/animu-sphere/kumihimo) through real use. We turn interactions at the board into reproducible tests and [share findings with Kumihimo](integration.md#findings-and-upstream-feedback).
+Two players can share a Windows PC for one cubeless game. Start with the [controls](design/hud.md#playing-classic) or [build the game](development/checks.md#local-classic). For a GPU-free introduction, [replay complete games in the core tests](development/checks.md#headless-checks).
 
-The [Windows prototype](development.md#local-classic) supports two local players. The [headless tests](development.md#headless-checks) play and reproduce complete single games. Material and Classic share one board layout. CPU play and matches are planned.
+## Planning
 
-| Question | Read |
-| --- | --- |
-| What belongs in this project? | [Development direction](direction.md) |
-| What should ship first? | [Roadmap](roadmap.md) |
-| What can I pick up? | [Backlog](backlog.md) and [current tasks](current.md) |
-| Which moves may a player make? | [Rules and test positions](rules.md) |
-| Who owns the state and how does a turn replay? | [Architecture](architecture.md) |
-| How does the player choose a move? | [HUD and controls](hud.md) |
-| How do we draw the board? | [Rendering](rendering.md) |
-| How do the board and Kumihimo share input and graphics? | [Integration notes](integration.md) |
-| What evidence do we need before shipping? | [Development checks](development.md) |
+- [Direction](planning/direction.md) explains how the project helps Kumihimo and how to take a task through review.
+- [Roadmap](planning/roadmap.md) defines the milestones and release scope.
+- Check [current tasks](planning/current.md) before choosing work from the [backlog](planning/backlog.md).
+
+## Game design and architecture
+
+- [Rules and test positions](design/rules.md) cover legal turns and edge cases.
+- [Architecture](design/architecture.md) traces a command from the game state to the screen.
+- [HUD and controls](design/hud.md) describe how players choose moves and routes.
+- [Rendering](design/rendering.md) covers the shared board layout and both visual modes. Compare [Classic](images/classic.png) and [Material](images/material.png).
+
+## Development
+
+- [Development checks](development/checks.md) cover builds, desktop tests, performance and release review.
+- [Windows packaging](development/checks.md#windows-package) explains how to create and test the ZIP. It includes the [player guide](development/PLAY.txt).
+- [Kumihimo integration](development/integration.md) documents the [composition experiment](images/composition.png), input handling and upstream reports.

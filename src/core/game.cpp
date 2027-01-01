@@ -4,9 +4,7 @@
 #include <stdexcept>
 
 namespace bg {
-Path Game::choices() const {
-    return next_steps(paths_, state_.pending);
-}
+Path Game::choices() const { return next_steps(paths_, state_.pending); }
 
 // Every consecutive prefix that moves the same checker along a legal turn.
 Paths Game::routes(int from) const {
@@ -17,26 +15,23 @@ Paths Game::routes(int from) const {
         for (auto i = state_.pending.size(); i < path.size(); ++i) {
             if (path[i].from != (route.empty() ? from : route.back().to)) break;
             route.push_back(path[i]);
-            if (std::find(result.begin(), result.end(), route) == result.end())
-                result.push_back(route);
+            if (std::find(result.begin(), result.end(), route) == result.end()) result.push_back(route);
         }
     }
     return result;
 }
 
 bool Game::contest(Revision rev, Roll dice) {
-    if (rev != state_.revision || state_.phase != Phase::opening_roll || !dice.valid())
-        return false;
+    if (rev != state_.revision || state_.phase != Phase::opening_roll || !dice.valid()) return false;
     contests_.push_back(dice);
-    if (dice.first != dice.second)
-        begin(dice.first > dice.second ? Side::positive : Side::negative, dice);
+    if (dice.first != dice.second) begin(dice.first > dice.second ? Side::positive : Side::negative, dice);
     ++state_.revision;
     return true;
 }
 
 bool Game::roll(Revision rev, Side side, Roll dice) {
-    if (rev != state_.revision || state_.phase != Phase::await_roll ||
-        state_.active != side || !dice.valid()) return false;
+    if (rev != state_.revision || state_.phase != Phase::await_roll || state_.active != side || !dice.valid())
+        return false;
     begin(side, dice);
     ++state_.revision;
     return true;
@@ -47,13 +42,14 @@ void Game::begin(Side side, Roll dice) {
     state_.active = side;
     state_.dice = dice;
     paths_ = legal_turns(start_, side, dice);
-    if (paths_.front().empty()) finish();
-    else update_pending();
+    if (paths_.front().empty())
+        finish();
+    else
+        update_pending();
 }
 
 bool Game::move(Revision rev, Side side, Step step) {
-    if (rev != state_.revision || state_.phase != Phase::moving || state_.active != side)
-        return false;
+    if (rev != state_.revision || state_.phase != Phase::moving || state_.active != side) return false;
     auto legal = choices();
     if (std::find(legal.begin(), legal.end(), step) == legal.end()) return false;
     state_.pending.push_back(step);
@@ -63,8 +59,7 @@ bool Game::move(Revision rev, Side side, Step step) {
 }
 
 bool Game::undo(Revision rev, Side side) {
-    if (rev != state_.revision || state_.active != side || state_.pending.empty())
-        return false;
+    if (rev != state_.revision || state_.active != side || state_.pending.empty()) return false;
     state_.pending.pop_back();
     update_pending();
     ++state_.revision;
@@ -82,13 +77,11 @@ void Game::update_pending() {
         if (it == dice.end() || !state_.board.valid()) throw std::logic_error("invalid step");
         dice.erase(it);
     }
-    state_.phase = state_.pending.size() == paths_.front().size()
-        ? Phase::await_commit : Phase::moving;
+    state_.phase = state_.pending.size() == paths_.front().size() ? Phase::await_commit : Phase::moving;
 }
 
 bool Game::confirm(Revision rev, Side side) {
-    if (rev != state_.revision || state_.phase != Phase::await_commit || state_.active != side)
-        return false;
+    if (rev != state_.revision || state_.phase != Phase::await_commit || state_.active != side) return false;
     finish();
     ++state_.revision;
     return true;

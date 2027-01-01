@@ -9,9 +9,8 @@ namespace host {
 using namespace kumihimo;
 namespace ui = kumihimo::authoring;
 
-template <class T> T checked(Result<T> r) {
-    if (!r)
-        throw std::runtime_error(r.diagnostics.front().message);
+template<class T> T checked(Result<T> r) {
+    if (!r) throw std::runtime_error(r.diagnostics.front().message);
     return std::move(*r.value);
 }
 
@@ -38,13 +37,10 @@ struct Surface {
     }
 
     bool send(decltype(InputEvent::data) data) {
-        return checked(runtime.dispatch({std::chrono::microseconds{++sequence}, data},
-                                        CommandSource::pointer))
-            .claimed;
+        return checked(runtime.dispatch({std::chrono::microseconds{++sequence}, data}, CommandSource::pointer)).claimed;
     }
     void cancel() {
-        if (owner == Owner::button)
-            send(PointerCancel{mouse});
+        if (owner == Owner::button) send(PointerCancel{mouse});
         owner = Owner::none;
     }
 };

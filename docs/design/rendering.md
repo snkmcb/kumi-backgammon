@@ -18,7 +18,7 @@ Compute point polygons, bar slots, trays and checker centers once in logical uni
 
 ## Windows implementation
 
-The [board view](../src/ui/board.hpp) emits a single Kumihimo draw list. Gradients, rounded rectangles, inset shadows and deterministic grain marks form the Material board. Both modes place checker centers and labels in the same loop. Material dice spin in the HUD plane for 320 ms using a local transform per die. Pips come directly from the expanded roll on every frame. Ties and automatic passes use the existing text feedback. Switching modes, enabling reduced motion or starting a pointer gesture settles the dice immediately. Resize preserves the landing time.
+The [board view](../../src/ui/board.hpp) emits a single Kumihimo draw list. Gradients, rounded rectangles, inset shadows and deterministic grain marks form the Material board. Both modes place checker centers and labels in the same loop. Material dice spin in the HUD plane for 320 ms using a local transform per die. Pips come directly from the expanded roll on every frame. Ties and automatic passes use the existing text feedback. Switching modes, enabling reduced motion or starting a pointer gesture settles the dice immediately. Resize preserves the landing time.
 
 ## Proposed Vulkan passes
 
@@ -36,4 +36,4 @@ Use generated meshes for depth and evaluate local ray marching only against a me
 
 For each pipeline record entry points, descriptor bindings, host and shader field offsets, alignment, units and color space. Verify layouts against compiled output. Report the failing module, entry point and compiler diagnostics. Prefer shipping compiled shaders. If development reload is added, replace a working pipeline only after successful compilation and creation, then retire the old resources after GPU completion.
 
-Resolve device and submission ownership in the [integration experiment](integration.md#first-experiment). Compare modes with the [same recorded game](development.md#performance).
+Resolve device and submission ownership in the [integration experiment](../development/integration.md#first-experiment). Compare modes with the [same recorded game](../development/checks.md#performance).

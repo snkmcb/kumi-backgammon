@@ -1,18 +1,12 @@
 # Backlog
 
-Start at the top of P0. Move each entry to [current tasks](current.md) when it starts. Follow the [task lifecycle](direction.md#task-lifecycle).
-
-## P0
-
-### BG-007 — First standalone package
-
-After both board modes work, run the [release review](development.md#release-review) on an extracted Windows build. Document the verified environment, controls and single-game scope.
+Start with the first entry in the highest available priority group. Move each entry to [current tasks](current.md) when it starts. Follow the [task lifecycle](direction.md#task-lifecycle).
 
 ## P1
 
 ### BG-008 — CPU opponent
 
-Start from complete legal turns. Compare a random baseline with a lightweight evaluator in seeded games. Check cancellation, outdated responses and hidden future rolls against the [CPU contract](architecture.md#cpu-player).
+Start from complete legal turns. Compare a random baseline with a lightweight evaluator in seeded games. Check cancellation, outdated responses and hidden future rolls against the [CPU contract](../design/architecture.md#cpu-player).
 
 ### BG-009 — Preferences and replay
 
@@ -26,7 +20,7 @@ With the local game running, test English and Japanese, font fallback, narrow la
 
 ### BG-011 — Cube and match play
 
-Extend the single-game state machine and HUD. Verify [match scoring](rules.md#match-play), take and pass, ownership, dead cubes, checked arithmetic and a match that continues beyond its Crawford game.
+Extend the single-game state machine and HUD. Verify [match scoring](../design/rules.md#match-play), take and pass, ownership, dead cubes, checked arithmetic and a match that continues beyond its Crawford game.
 
 ### BG-012 — Gamepad play
 

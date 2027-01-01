@@ -33,3 +33,17 @@ endfunction()
 desktop_target(composition main.cpp controls.rc probe.kumihimo)
 desktop_target(classic ../../src/platform/classic.cpp ../../src/platform/controls.rc ../../src/ui/classic.kumihimo)
 target_link_libraries(classic PRIVATE backgammon)
+
+if(BG_PACKAGE)
+    install(CODE [[
+        if(NOT CMAKE_INSTALL_CONFIG_NAME STREQUAL "Release")
+            message(FATAL_ERROR "Package the Release configuration only")
+        endif()
+    ]] COMPONENT Game)
+    install(TARGETS classic RUNTIME DESTINATION . COMPONENT Game)
+    install(FILES ${KUMIHIMO_VULKAN_PRIMITIVE_SHADERS} DESTINATION shaders COMPONENT Game)
+    install(FILES "${PROJECT_SOURCE_DIR}/LICENSE" "${PROJECT_SOURCE_DIR}/THIRD_PARTY_NOTICES.md"
+        "${PROJECT_SOURCE_DIR}/docs/development/PLAY.txt" DESTINATION . COMPONENT Game)
+    install(FILES "${kumihimo_SOURCE_DIR}/LICENSE" "${kumihimo_SOURCE_DIR}/THIRD_PARTY_NOTICES.md"
+        DESTINATION licenses/Kumihimo COMPONENT Game)
+endif()

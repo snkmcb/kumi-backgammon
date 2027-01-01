@@ -19,8 +19,7 @@ struct Local {
     void refresh() {
         clear();
         auto steps = game.choices();
-        if (!steps.empty())
-            focus = steps.front().from;
+        if (!steps.empty()) focus = steps.front().from;
     }
     void roll(Roll dice) {
         auto s = game.snapshot();
@@ -34,27 +33,23 @@ struct Local {
     }
     void undo() {
         auto s = game.snapshot();
-        if (s.active && game.undo(s.revision, *s.active))
-            refresh();
+        if (s.active && game.undo(s.revision, *s.active)) refresh();
     }
     void confirm() {
         auto s = game.snapshot();
-        if (s.active && game.confirm(s.revision, *s.active))
-            refresh();
+        if (s.active && game.confirm(s.revision, *s.active)) refresh();
     }
     bool source(int p) const {
         auto steps = game.choices();
         return std::any_of(steps.begin(), steps.end(), [p](Step step) { return step.from == p; });
     }
     bool target(int p) const {
-        return std::any_of(routes.begin(), routes.end(),
-                           [p](const auto &path) { return path.back().to == p; });
+        return std::any_of(routes.begin(), routes.end(), [p](const auto& path) { return path.back().to == p; });
     }
     void applyRoute() {
         for (Step step : alternatives.at(route)) {
             auto s = game.snapshot();
-            if (!game.move(s.revision, *s.active, step))
-                throw std::logic_error("stale route");
+            if (!game.move(s.revision, *s.active, step)) throw std::logic_error("stale route");
         }
         refresh();
     }
@@ -67,18 +62,14 @@ struct Local {
         }
     }
     void choose(int p) {
-        if (!target(p))
-            return select(p);
-        for (const auto &path : routes)
-            if (path.back().to == p)
-                alternatives.push_back(path);
+        if (!target(p)) return select(p);
+        for (const auto& path : routes)
+            if (path.back().to == p) alternatives.push_back(path);
         focus = p;
-        if (alternatives.size() == 1)
-            applyRoute();
+        if (alternatives.size() == 1) applyRoute();
     }
     void cycle(int delta) {
-        if (game.snapshot().phase != Phase::moving)
-            return;
+        if (game.snapshot().phase != Phase::moving) return;
         if (!alternatives.empty()) {
             int n = int(alternatives.size());
             route = (route + delta + n) % n;
@@ -86,8 +77,7 @@ struct Local {
         }
         for (int i = 0; i < 26; ++i) {
             focus = (focus + delta + 26) % 26;
-            if (selected < 0 ? source(focus) : target(focus))
-                return;
+            if (selected < 0 ? source(focus) : target(focus)) return;
         }
     }
 };
