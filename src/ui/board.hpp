@@ -2,12 +2,8 @@
 #include "classic.hpp"
 
 namespace bg {
-inline std::string name(Side side) {
-    return side == Side::positive ? "Ivory" : "Ink";
-}
-inline std::string label(int p) {
-    return p == 25 ? "Bar" : p == 0 ? "Off" : std::to_string(p);
-}
+inline std::string name(Side side) { return side == Side::positive ? "Ivory" : "Ink"; }
+inline std::string label(int p) { return p == 25 ? "Bar" : p == 0 ? "Off" : std::to_string(p); }
 inline std::string notation(const bg::Path &path) {
     std::string line;
     for (auto step : path)
@@ -15,9 +11,8 @@ inline std::string notation(const bg::Path &path) {
     return line;
 }
 
-inline UiDrawList Classic::frame() {
+inline UiDrawList Classic::frame(const Snapshot &s) {
     using std::to_string;
-    auto s = play.game.snapshot();
     auto grid = layout();
     auto side = grid.mover;
     auto &history = play.game.history();
@@ -35,17 +30,59 @@ inline UiDrawList Classic::frame() {
         out.emplace_back(DrawGlyphRun{{x, y}, checked(font.shape(str, {.size = em})), c});
     };
     auto disc = [&](float x, float y, float r, Color c) { box({{x - r, y - r}, {2 * r, 2 * r}}, c, r); };
+    auto shade = [&](Rect r, float radius, Color light, Color dark) {
+        out.emplace_back(DrawRect{.rect = r,
+                                  .corner_radius = radius,
+                                  .gradient = LinearGradient{{.18f, 0}, {.82f, 1}, light, dark},
+                                  .antialias = true});
+    };
+    constexpr Color brass{.93f, .69f, .34f, 1}, walnut{.24f, .105f, .065f, 1},
+        caramel{.57f, .29f, .14f, 1};
     auto checker = [&](float x, float y, Side owner) {
         bool ivory = owner == Side::positive;
+        if (material) {
+            Color high = ivory ? Color{1, .99f, .9f, 1} : Color{.34f, .44f, .5f, 1};
+            Color low = ivory ? Color{.76f, .56f, .36f, 1} : Color{.025f, .055f, .095f, 1};
+            auto ring = [&](float r, Color a, Color b) {
+                shade({{x - r, y - r}, {2 * r, 2 * r}}, r, a, b);
+            };
+            out.emplace_back(DrawShadow{{{x - 20, y - 18}, {42, 42}}, {0, 0, 0, .6f}, 21, 5});
+            disc(x, y + 1, 21, ivory ? caramel : ink);
+            ring(21, ivory ? paper : muted, low);
+            ring(20, high, low);
+            ring(15, low, high);
+            ring(13.5f, ivory ? paper : ink, ivory ? high : Color{.14f, .22f, .28f, 1});
+            return;
+        }
         disc(x, y, 21, ivory ? ink : muted);
         disc(x, y, 19.5f, ivory ? paper : ink);
         disc(x, y, 15, ivory ? Color{.85f, .73f, .55f, 1} : Color{.25f, .34f, .43f, 1});
         disc(x, y, 13.5f, ivory ? paper : ink);
     };
-    box({{12, 50}, {752, 540}}, ink, 14);
-    box({{24, 82}, {728, 476}}, felt, 6);
-    box({{336, 82}, {52, 476}}, ink);
-    box({{700, 82}, {52, 476}}, ink);
+    if (material) {
+        shade({{12, 50}, {752, 540}}, 14, caramel, walnut);
+        out.emplace_back(DrawStroke{{{17, 53}, {742, 534}}, brass, 1.5f, 10});
+        // Irregular grain along the rails, beneath the felt and numbering.
+        for (int i = 0; i < 160; ++i) {
+            float x = 22.f + (i * 197) % 585;
+            float y = (i % 2 ? 58.f : 559.f) + (i * 13) % 25;
+            box({{x, y}, {float(32 + (i * 67) % 112), 1}}, {1, .74f, .51f, .05f}, .5f);
+        }
+        for (float x : {24.f, 388.f}) {
+            shade({{x, 82}, {312, 476}}, 4, {.16f, .37f, .34f, 1}, {.045f, .2f, .21f, 1});
+            out.emplace_back(DrawShadow{{{x, 82}, {312, 476}}, {0, 0, 0, .52f}, 4, 9, true});
+        }
+        for (float x : {336.f, 700.f}) {
+            shade({{x + 3, 82}, {46, 476}}, 6, walnut, {.14f, .06f, .045f, 1});
+            for (float y : {316.f, 322.f})
+                box({{x + 5, y}, {42, 2}}, brass, 1);
+        }
+    } else {
+        box({{12, 50}, {752, 540}}, ink, 14);
+        box({{24, 82}, {728, 476}}, felt, 6);
+        box({{336, 82}, {52, 476}}, ink);
+        box({{700, 82}, {52, 476}}, ink);
+    }
     bool preview = dragging && play.source(pressed);
     auto paths = preview ? play.game.routes(pressed) : play.routes;
     if (paths.empty() && play.source(25))
@@ -61,9 +98,11 @@ inline UiDrawList Classic::frame() {
         point.path.line_to({x + 26, top ? 281.f : 359.f});
         point.path.close();
         point.fill = PathFill{p % 2 ? Color{.86f, .47f, .29f, 1} : Color{.85f, .77f, .6f, 1}};
+        if (material)
+            point.fill = PathFill{p % 2 ? Color{.77f, .37f, .21f, 1} : Color{.89f, .77f, .56f, 1}};
         out.emplace_back(std::move(point));
         int count = s.board.points[index_of(side, p)];
-        text(x + 26, top ? 54 : 561, label(p), 18, muted, true);
+        text(x + 26, top ? 54 : 561, label(p), 18, material ? paper : muted, true);
         float gap = std::min(40.f, 160.f / std::max(1, std::abs(count) - 1));
         for (int i = 0; i < std::abs(count); ++i) {
             float cy = base + (top ? 1 : -1) * (23 + i * gap);
@@ -80,7 +119,7 @@ inline UiDrawList Classic::frame() {
         for (int p : {0, 25}) {
             auto [x, y] = grid.slot(player, p).origin;
             int count = p ? tray.bar : tray.off;
-            text(x + 26, y + 44, label(p), 18, muted, true);
+            text(x + 26, y + 44, label(p), 18, material ? paper : muted, true);
             if (count)
                 checker(x + 26, y + 96, player);
             text(x + 26, y + 126, to_string(count), 22, paper, true);
@@ -102,7 +141,7 @@ inline UiDrawList Classic::frame() {
             out.emplace_back(DrawStroke{r, mint, 2, 6, 7, 3});
     }
     text(788, 18, "Kumi Backgammon", 25, paper);
-    text(788, 53, "Classic / Single game", 16, muted);
+    text(788, 53, material ? "Material / Single game" : "Classic / Single game", 16, muted);
     text(788, 90,
          s.winner   ? name(side) + " wins!"
          : s.active ? name(side) + " to move"
@@ -129,6 +168,8 @@ inline UiDrawList Classic::frame() {
         text(788, 128, name(last.side) + "   " + to_string(a) + " " + to_string(b), 18, muted);
         text(788, 154, last.steps.empty() ? "Blocked - passed" : notation(last.steps), 15, paper);
     }
+    float t = spin(Clock::now());
+    spinning = t > 0 && s.dice.has_value();
     if (s.dice) {
         auto left = s.remaining;
         int i = 0;
@@ -138,7 +179,22 @@ inline UiDrawList Classic::frame() {
             bool live = it != left.end();
             if (live)
                 left.erase(it);
-            box({{x, 198}, {39, 39}}, live ? paper : felt, 6);
+            if (material) {
+                float angle = (i % 2 ? 1 : -1) * 6.2831853f * t * t;
+                float a = std::cos(angle), b = std::sin(angle);
+                // Keep the corners within the die's lane as it turns.
+                float fit = std::min(1.f, 1.16f / (std::abs(a) + std::abs(b)));
+                a *= fit;
+                b *= fit;
+                float cx = x + 19.5f, cy = 217.5f;
+                float lift = 56 * t * (1 - t);
+                out.emplace_back(DrawShadow{{{x + 1, 201}, {39, 39}}, {0, 0, 0, .55f}, 7, 4 + lift});
+                out.emplace_back(
+                    PushTransform{{a, b, -b, a, cx - a * cx + b * cy, cy - b * cx - a * cy - lift}});
+                box({{x, 200}, {39, 39}}, live ? caramel : ink, 7);
+                shade({{x, 198}, {39, 39}}, 7, live ? Color{1, 1, .97f, 1} : felt, live ? paper : ink);
+            } else
+                box({{x, 198}, {39, 39}}, live ? paper : felt, 6);
             auto pip = [&](int a, int b) {
                 disc(x + 19.5f + 10 * a, 217.5f + 10 * b, 3, live ? ink : muted);
             };
@@ -156,6 +212,8 @@ inline UiDrawList Classic::frame() {
                 pip(-1, 0);
                 pip(1, 0);
             }
+            if (material)
+                out.emplace_back(PopTransform{});
         }
         text(788, 250, notation(s.pending), 15, paper);
     }
@@ -173,7 +231,10 @@ inline UiDrawList Classic::frame() {
         text(788, 299, line, 18, mint);
         text(788, 320, dice, 16, paper);
     }
-    text(380, 9, "F1 Controls    F Flip    Esc Cancel", 19, muted);
+    text(285, 10,
+         reducedMotion ? "F1 Help   F Flip   M Board   R Motion off   Esc Cancel"
+                       : "F1 Help   F Flip   M Board   R Motion on    Esc Cancel",
+         17, muted);
     text(380, 598, hint, 22, mint);
     auto hud = runtime.frame();
     out.insert(out.end(), hud.commands.begin(), hud.commands.end());

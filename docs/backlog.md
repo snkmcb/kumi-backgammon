@@ -4,10 +4,6 @@ Start at the top of P0. Move each entry to [current tasks](current.md) when it s
 
 ## P0
 
-### BG-006 — Material board and dice
-
-Use the Classic game as the reference. Compare both modes with one replay, exercise resize during a roll and verify final faces, readable stacks, identical hit targets and clean GPU validation. Record [frame measurements](development.md#performance).
-
 ### BG-007 — First standalone package
 
 After both board modes work, run the [release review](development.md#release-review) on an extracted Windows build. Document the verified environment, controls and single-game scope.

@@ -3,6 +3,7 @@
 #include "app/local.hpp"
 #include "platform/surface.hpp"
 #include "presentation/layout.hpp"
+#include <chrono>
 #include <random>
 #include <windows.h>
 
@@ -10,7 +11,17 @@ namespace bg {
 using namespace host;
 
 struct Classic : Surface {
-    static constexpr auto captureFile = "classic.bmp";
+    using Clock = std::chrono::steady_clock;
+    bool material = true, reducedMotion = false;
+    const char *captureFile = "classic.bmp";
+    Clock::time_point land{};
+    bool spinning = false;
+
+    float spin(Clock::time_point now) const {
+        if (!material || reducedMotion || !spinning)
+            return 0;
+        return std::clamp(std::chrono::duration<float>(land - now).count() / .32f, 0.f, 1.f);
+    }
     Local play;
     std::mt19937 rng{std::random_device{}()};
     bool flipped = false, dragging = false;
@@ -48,6 +59,8 @@ struct Classic : Surface {
     }
     bool key(unsigned code) {
         auto phase = play.game.snapshot().phase;
+        if (code == VK_RETURN || code == 'U' || code == VK_ESCAPE)
+            spinning = false;
         switch (code) {
         case VK_ESCAPE:
             play.refresh();
@@ -55,7 +68,16 @@ struct Classic : Surface {
         case 'U':
             play.undo();
             break;
+        case 'M':
+            material = !material;
+            spinning = false;
+            break;
+        case 'R':
+            reducedMotion = !reducedMotion;
+            spinning = false;
+            break;
         case 'N':
+            spinning = false;
             play = Local{};
             break;
         case 'F':
@@ -65,6 +87,8 @@ struct Classic : Surface {
             if (phase == Phase::opening_roll || phase == Phase::await_roll) {
                 std::uniform_int_distribution<int> die(1, 6);
                 play.roll({die(rng), die(rng)});
+                spinning = material && !reducedMotion && play.game.snapshot().dice.has_value();
+                land = Clock::now() + std::chrono::milliseconds(320);
             }
             break;
         case VK_RETURN:
@@ -95,6 +119,7 @@ struct Classic : Surface {
     }
     void down(Point q) {
         cancel();
+        spinning = false;
         start = cursor = local(q);
         if (send(PointerDown{mouse, start}))
             owner = Owner::button;
@@ -137,6 +162,7 @@ struct Classic : Surface {
         owner = Owner::none;
         cancel();
     }
-    UiDrawList frame();
+    UiDrawList frame(const Snapshot &);
+    UiDrawList frame() { return frame(play.game.snapshot()); }
 };
 } // namespace bg

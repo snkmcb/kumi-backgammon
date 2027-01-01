@@ -16,7 +16,13 @@ Keep reduced motion independent of mode. Shorten or skip movement and dice spins
 
 Compute point polygons, bar slots, trays and checker centers once in logical units. Apply the same orientation and DPI transform to draw positions and its inverse to pointer input. Compress tall stacks and label their counts. Check a stack of 15, a single blot and a full bar at the smallest supported size. Shadows and bevels do not change hit targets.
 
+## Windows implementation
+
+The [board view](../src/ui/board.hpp) emits a single Kumihimo draw list. Gradients, rounded rectangles, inset shadows and deterministic grain marks form the Material board. Both modes place checker centers and labels in the same loop. Material dice spin in the HUD plane for 320 ms using a local transform per die. Pips come directly from the expanded roll on every frame. Ties and automatic passes use the existing text feedback. Switching modes, enabling reduced motion or starting a pointer gesture settles the dice immediately. Resize preserves the landing time.
+
 ## Proposed Vulkan passes
+
+These are options for future depth and lighting work. The current implementation uses the existing primitive shaders.
 
 1. **Board** draws 24 analytical triangles, bar, trays, wood grain and destination outlines. Start with signed distance functions for flat shapes.
 2. **Checkers** instance rounded cylinders or analytical discs with concentric detail. Vary roughness and normals procedurally. Keep rings and count labels unobscured.

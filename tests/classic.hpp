@@ -34,6 +34,42 @@ void smoke(Desktop &win, Gpu &gpu) {
         require(!GetCapture(), "release capture");
     };
     auto click = [&](LPARAM a) { drag(a, a); };
+    // Render extreme stacks without injecting a test position into the rules engine.
+    struct StackPreview : Classic {
+        UiDrawList frame() {
+            Snapshot s;
+            s.board = {};
+            s.board.points[0] = 15;
+            s.board.tray(Side::negative).bar = 15;
+            require(s.board.valid(), "stack fixture");
+            return Classic::frame(s);
+        }
+    } stacks;
+    stacks.captureFile = "stacks.bmp";
+    stacks.resize(gpu.extent.width, gpu.extent.height, scene.scale);
+    gpu.draw(stacks, scene.scale, true);
+    scene.rng.seed(1);
+    do {
+        key(VK_SPACE);
+    } while (snapshot().phase == Phase::opening_roll);
+    auto rolled = snapshot();
+    require(scene.spinning && scene.spin(scene.land) == 0, "material roll");
+    win.paint(gpu);
+    SetWindowPos(win.handle, nullptr, 0, 0, 1080, 720, SWP_NOMOVE | SWP_NOZORDER);
+    win.pump();
+    // Sample mid-spin even on a slow validation device.
+    scene.land = Classic::Clock::now() + std::chrono::milliseconds(160);
+    scene.spinning = true;
+    win.paint(gpu);
+    require(snapshot() == rolled, "resize changed roll");
+    key('R');
+    win.paint(gpu);
+    require(!scene.spinning && snapshot() == rolled, "skip changed faces");
+    key('R');
+    key('N');
+    SetWindowPos(win.handle, nullptr, 0, 0, 1216, 807, SWP_NOMOVE | SWP_NOZORDER);
+    win.pump();
+    win.paint(gpu);
     play.roll({3, 3});
     require(snapshot().phase == Phase::opening_roll, "tie");
     win.paint(gpu);
@@ -41,7 +77,14 @@ void smoke(Desktop &win, Gpu &gpu) {
     click(slot(8));
     click(slot(5));
     require(play.alternatives.size() == 2, "two opening routes");
+    auto selected = snapshot();
+    scene.captureFile = "material.bmp";
     win.paint(gpu, true);
+    key('M');
+    scene.captureFile = "classic.bmp";
+    win.paint(gpu, true);
+    require(!scene.material && selected == snapshot() && play.alternatives.size() == 2,
+            "switch during choice");
     click(button("next"));
     require(play.route == 1, "change route");
     auto route = play.alternatives[1];
@@ -83,7 +126,12 @@ void smoke(Desktop &win, Gpu &gpu) {
     require(snapshot() == before && !scene.dragging, "modal and resize cancellation");
 
     int passes = 0;
-    for (bool pointer : {false, true}) {
+    std::vector<Snapshot> replay;
+    for (int run = 0; run < 3; ++run) {
+        bool pointer = run != 0;
+        if (run == 2)
+            key('M');
+        size_t frame = 0;
         if (pointer)
             click(button("again"));
         else
@@ -92,11 +140,15 @@ void smoke(Desktop &win, Gpu &gpu) {
         scene.rng.seed(pointer ? 7 : 1);
         std::mt19937 choice(42);
         int moves = 0;
-        if (pointer)
+        if (run == 1)
             click(button("flip"));
         require(scene.flipped == pointer, "orientation");
         while (!snapshot().winner) {
             auto s = snapshot();
+            if (run == 1)
+                replay.push_back(s);
+            if (run == 2)
+                require(s == replay.at(frame++), "material replay mismatch");
             require(s.revision < 3000, "game did not terminate");
             if (s.phase == Phase::moving) {
                 auto steps = play.game.choices();
@@ -157,10 +209,110 @@ void smoke(Desktop &win, Gpu &gpu) {
             }
         }
         win.paint(gpu);
+        if (run == 1)
+            replay.push_back(snapshot());
+        if (run == 2)
+            require(frame + 1 == replay.size() && replay.back() == snapshot(), "final replay");
         require(snapshot().board.tray(*snapshot().winner).off == 15, "victory");
         std::cout << (pointer ? "Pointer" : "Keyboard") << " moves " << moves << ", winner "
                   << name(*snapshot().winner) << '\n';
     }
     require(passes > 0, "no forced pass exercised");
     std::cout << passes << " passes\n";
+}
+
+void benchmark(Desktop &win, Gpu &gpu) {
+    using namespace bg;
+    require(gpu.timestampBits > 0, "queue lacks timestamp support");
+    gpu.timestamps =
+        ra::QueryPool(gpu.device, vk::QueryPoolCreateInfo({}, vk::QueryType::eTimestamp, 2));
+    auto mask = UINT64_MAX >> (64 - gpu.timestampBits);
+    auto period = gpu.physical.getProperties().limits.timestampPeriod;
+    auto &scene = win.scene;
+    auto &play = scene.play;
+    RECT bounds{0, 0, 1920, 1080};
+    AdjustWindowRectExForDpi(&bounds, WS_OVERLAPPEDWINDOW, FALSE, 0, GetDpiForWindow(win.handle));
+    SetWindowPos(win.handle, nullptr, 0, 0, bounds.right - bounds.left, bounds.bottom - bounds.top,
+                 SWP_NOMOVE | SWP_NOZORDER);
+    win.pump();
+    win.paint(gpu);
+    std::cout << gpu.extent.width << "x" << gpu.extent.height << " FIFO\n";
+    for (bool material : {false, true}) {
+        scene.material = material;
+        scene.key('N');
+        for (int i = 0; i < 30; ++i)
+            win.paint(gpu);
+        gpu.complete();
+        // Use the same event-driven paint condition as the interactive loop.
+        auto initial = gpu.frame;
+        auto until = Classic::Clock::now() + std::chrono::seconds(2);
+        while (Classic::Clock::now() < until) {
+            MsgWaitForMultipleObjects(0, nullptr, FALSE, 50, QS_ALLINPUT);
+            win.pump();
+            if ((win.repaint || scene.spinning) && !IsIconic(win.handle))
+                win.paint(gpu);
+        }
+        std::cout << "Idle redraws in 2s: " << gpu.frame - initial << std::endl;
+        for (bool idle : {true, false}) {
+            std::vector<double> cpu, device;
+            std::vector<uint64_t> draws, uploads;
+            auto sample = [&] {
+                win.pump();
+                require(!win.closing && !IsIconic(win.handle), "benchmark interrupted");
+                auto start = Classic::Clock::now();
+                win.paint(gpu);
+                auto elapsed = Classic::Clock::now() - start;
+                require(gpu.pending, "no benchmark submission");
+                auto stats = gpu.renderer->submission_stats();
+                draws.push_back(stats.draw_calls);
+                uploads.push_back(stats.upload_bytes);
+                gpu.complete();
+                uint64_t ticks[2];
+                require(vkGetQueryPoolResults(*gpu.device, *gpu.timestamps, 0, 2, sizeof ticks, ticks,
+                                              sizeof(uint64_t), VK_QUERY_RESULT_64_BIT) == VK_SUCCESS,
+                        "timestamps unavailable");
+                cpu.push_back(std::chrono::duration<double, std::milli>(elapsed).count());
+                device.push_back(((ticks[1] - ticks[0]) & mask) * double(period) * 1e-6);
+            };
+            if (idle) {
+                for (int i = 0; i < 120; ++i)
+                    sample();
+            } else
+                for (int repeat = 0; repeat < 2; ++repeat) {
+                    scene.key('N');
+                    scene.rng.seed(7);
+                    std::mt19937 choice(42);
+                    while (!play.game.snapshot().winner) {
+                        auto s = play.game.snapshot();
+                        if (s.phase == Phase::moving) {
+                            auto steps = play.game.choices();
+                            require(
+                                play.game.move(s.revision, *s.active, steps[choice() % steps.size()]),
+                                "benchmark move");
+                            play.refresh();
+                            scene.spinning = false;
+                        } else if (s.phase == Phase::await_commit)
+                            play.confirm();
+                        else
+                            scene.key(VK_SPACE);
+                        sample();
+                    }
+                }
+            auto report = [](auto &times) {
+                std::sort(times.begin(), times.end());
+                std::cout << times[(times.size() - 1) / 2] << "/"
+                          << times[(times.size() * 95 - 1) / 100];
+            };
+            std::cout << (material ? "Material" : "Classic") << (idle ? " idle" : " replay")
+                      << " n=" << cpu.size() << " CPU ms ";
+            report(cpu);
+            std::cout << " GPU ms ";
+            report(device);
+            std::cout << " draws ";
+            report(draws);
+            std::cout << " upload bytes ";
+            report(uploads);
+            std::cout << std::endl;
+        }
+    }
 }
