@@ -1,6 +1,6 @@
 # Kumi Backgammon
 
-Kumi Backgammon is a desktop game in development. The design pairs traditional backgammon with a procedurally drawn Vulkan and Slang board and a native [Kumihimo](https://github.com/animu-sphere/kumihimo) interface.
+Kumi Backgammon is a playable reference application for [Kumihimo](https://github.com/animu-sphere/kumihimo). Like [Kumi Klondike](https://github.com/snkmcb/kumi-klondike), we use real games to find ways to improve Kumihimo and [report what we learn](docs/integration.md#findings-and-upstream-feedback). The game pairs a procedurally drawn Vulkan and Slang board with a native Kumihimo interface.
 
 Two players can [run Classic on Windows](docs/development.md#local-classic) and share a keyboard or mouse for one cubeless game. See the [controls](docs/hud.md#playing-classic). The CPU opponent and scored matches are planned.
 

@@ -1,4 +1,5 @@
 #pragma once
+#include "classic.kumihimo.hpp"
 #include "app/local.hpp"
 #include "platform/surface.hpp"
 #include "presentation/layout.hpp"
@@ -33,33 +34,7 @@ struct Classic : Surface {
         bind("game.undo", 'U');
         bind("game.flip", 'F');
         bind("game.new", 'N');
-        checked(runtime.mount(checked(ui::Runtime::load_view(R"(
-            style Action { background: #244655 color: #FFFFFF }
-            view Classic {
-                command game.roll
-                command game.next
-                command game.accept
-                command game.undo
-                command game.flip
-                command game.new
-                Column {
-                    width: 100%
-                    height: 100%
-                    pointer_through: true
-                    align: end
-                    justify: end
-                    padding: 24
-                    gap: 8
-                    Button { id: roll label: "Roll" style: Action width: 188 height: 38 on activate: game.roll }
-                    Button { id: next label: "Next route" style: Action width: 188 height: 38 on activate: game.next }
-                    Button { id: accept label: "Apply / Confirm" style: Action width: 188 height: 38 on activate: game.accept }
-                    Button { id: undo label: "Undo" style: Action width: 188 height: 38 on activate: game.undo }
-                    Button { id: flip label: "Flip board" style: Action width: 188 height: 38 on activate: game.flip }
-                    Button { id: again label: "New game" style: Action width: 188 height: 38 on activate: game.new }
-                }
-            }
-        )",
-                                                             "classic.kumihimo"))));
+        checked(runtime.mount(checked(ui::Runtime::load_view(classicView, "classic.kumihimo"))));
     }
     float deviceScale(float, unsigned w, unsigned h) const { return std::min(w / 1000.f, h / 640.f); }
     void resize(unsigned w, unsigned h, float dpi) {

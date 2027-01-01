@@ -1,0 +1,16 @@
+style Action {
+    background: #183542CC
+    color: #FFFFFF
+}
+view Probe {
+    command point.flip
+    Column {
+        id: screen
+        width: 100%
+        height: 100%
+        pointer_through: true
+        align: center
+        justify: center
+        Button { id: flip label: "Flip point" style: Action width: 152 height: 48 on activate: point.flip }
+    }
+}

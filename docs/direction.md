@@ -1,6 +1,8 @@
 # Development direction
 
-Build an enjoyable local game and use real play to evaluate Kumihimo. Prioritize correct turns, responsive controls and readable graphics, in that order. A useful first milestone is a game that two people can finish on one computer, including a forced pass and a disputed move they can undo before confirming.
+Our primary goal is to strengthen Kumihimo. Like [Kumi Klondike](https://github.com/snkmcb/kumi-klondike), Kumi Backgammon is a playable reference application. A complete local game gives us repeatable situations that exercise the UI, from dragging a checker across a button to choosing between two routes and undoing a move.
+
+Prioritize correct turns, responsive controls and readable graphics, in that order. When choosing between features with similar value to players, favor the one that tests a Kumihimo interaction other applications can reuse. A tested example of how to use an existing API is a useful result.
 
 ## Design principles
 
@@ -23,7 +25,7 @@ Start with local two-player games, then add a CPU opponent. Defer match play unt
 
 ### Completion criteria
 
-Check the intended outcome against the [development checks](development.md). Record the environment, results and any unverified cases. Update affected documentation and decide whether the change warrants upstream feedback. For investigations, document the evidence and decision so the next task can use them.
+Check the intended outcome against the [development checks](development.md). Record the environment, results and any unverified cases. For each Kumihimo integration change, record the [feedback decision](integration.md#findings-and-upstream-feedback) with the evidence. Link the upstream discussion or explain how the existing API or a host change covered the case. For investigations, document the evidence and decision so the next task can use them.
 
 ## Original work
 

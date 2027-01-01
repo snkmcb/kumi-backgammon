@@ -15,4 +15,5 @@ No active tasks.
 - Progress and findings
 - Remaining work
 - Verification results and limitations
+- Kumihimo feedback decision and link to the evidence
 -->

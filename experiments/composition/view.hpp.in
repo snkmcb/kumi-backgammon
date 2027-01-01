@@ -1,0 +1,2 @@
+#pragma once
+inline constexpr char @view_name@View[] = R"kumihimo(@view_source@)kumihimo";
