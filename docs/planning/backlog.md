@@ -6,7 +6,7 @@ Start at the top of P0. Move each entry to [current tasks](current.md) when it s
 
 ### BG-007 — First standalone package
 
-After both board modes work, run the [release review](development.md#release-review) on an extracted Windows build. Document the verified environment, controls and single-game scope.
+After both board modes work, run the [release review](../development/checks.md#release-review) on an extracted Windows build. Document the verified environment, controls and single-game scope.
 
 ## P1
 

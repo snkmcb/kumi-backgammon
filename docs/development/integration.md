@@ -1,6 +1,6 @@
 # Kumihimo integration notes
 
-The [Windows experiment](../experiments/composition) draws one procedural point and an overlapping button on the same Vulkan device. The [Classic prototype](development.md#local-classic) shares the host and renders the full board through the same draw list. A separate Slang board pass, external surfaces, real fonts and the cost of drawing a full board remain open.
+The [Windows experiment](../../experiments/composition) draws one procedural point and an overlapping button on the same Vulkan device. The [Classic prototype](checks.md#local-classic) shares the host and renders the full board through the same draw list. A separate Slang board pass, external surfaces, real fonts and the cost of drawing a full board remain open.
 
 ## Reproduce the experiment
 
@@ -26,7 +26,7 @@ Run the executable without arguments to interact. Click the triangle to recolor 
 
 ## Local results
 
-![The translucent Flip point button overlaps an orange triangle on the Vulkan surface](composition.png)
+![The translucent Flip point button overlaps an orange triangle on the Vulkan surface](../images/composition.png)
 
 BG-004 passed on Windows x64 build 26300, MSVC 19.51.36256, CMake 4.4.3, Vulkan SDK 1.4.350.0, Slang 2026.8 and NVIDIA RTX A5000 driver 597.16. The Release build used an empty build directory and a clean local clone at `2a354a5d019c81770132a2d6f0960b43a7f0bbd4` through the offline override. The network fetch was not exercised.
 
@@ -36,11 +36,11 @@ The 704 × 441 capture showed the triangle edges behind the translucent button. 
 
 ## Composition and lifetime
 
-- [Scene](../experiments/composition/scene.hpp) mounts a view through `authoring::Runtime::load_view` and `mount`. It inserts a `DrawPath` before the commands from `Runtime::frame()`. Both shapes use the same logical coordinates. The button uses placeholder text. The point and its hit test share the same triangle.
-- [Gpu](../src/platform/gpu.hpp) owns the Vulkan instance, Win32 surface, physical device selection, device, graphics/present queue, swapchain and render pass. It supplies borrowed objects and Slang-compiled primitive shaders through `VulkanContext`. One subpass clears the opaque BGRA8 sRGB image. `VulkanRenderer::set_target` and `submit` record both shapes into the host command buffer. The renderer owns its pipelines, descriptors and draw data.
+- [Scene](../../experiments/composition/scene.hpp) mounts a view through `authoring::Runtime::load_view` and `mount`. It inserts a `DrawPath` before the commands from `Runtime::frame()`. Both shapes use the same logical coordinates. The button uses placeholder text. The point and its hit test share the same triangle.
+- [Gpu](../../src/platform/gpu.hpp) owns the Vulkan instance, Win32 surface, physical device selection, device, graphics/present queue, swapchain and render pass. It supplies borrowed objects and Slang-compiled primitive shaders through `VulkanContext`. One subpass clears the opaque BGRA8 sRGB image. `VulkanRenderer::set_target` and `submit` record both shapes into the host command buffer. The renderer owns its pipelines, descriptors and draw data.
 - The host waits for acquisition at color attachment output, submits once and presents on the same queue using a semaphore per swapchain image. The render pass transitions from undefined to present. Capture adds a transfer-source transition, copy to coherent memory and transition back before presentation. There is no offscreen composition image.
 - One submission can remain outstanding while events arrive. Before reusing the pool or acquisition semaphore the host waits on the fence and calls `retire`. Resize drains the device before replacing framebuffers, views, per-image semaphores and the swapchain. Minimized windows skip rendering. Close defers HWND destruction until the device is idle, the renderer has retired its work and the surface has been destroyed. This conservative path limits concurrency.
-- [Window](../src/platform/window.hpp) divides client pixels by the rendering scale. `Runtime::dispatch` gets first refusal on press. The host captures the mouse and keeps the owner through release. Board drops over the inspected button bounds are rejected. Focus loss, capture loss, resizing and modal entry cancel the gesture. A native dialog owns focus until dismissal.
+- [Window](../../src/platform/window.hpp) divides client pixels by the rendering scale. `Runtime::dispatch` gets first refusal on press. The host captures the mouse and keeps the owner through release. Board drops over the inspected button bounds are rejected. Focus loss, capture loss, resizing and modal entry cancel the gesture. A native dialog owns focus until dismissal.
 
 ### Fractional scale
 
@@ -48,11 +48,11 @@ At 150% a rounded-up float quotient caused `extent_mismatch` during resize. The 
 
 ## Classic input and rendering
 
-BG-005 fits the authored view and board to a common centered viewport. The host passes the fitted scale to the renderer on every frame, including frames after resize. The view subtracts the same letterbox offset before dispatching pointers. Button bounds lie outside all board slots. The scene keeps drag previews separate from committed moves and sends a cancellation to the runtime on interrupted button presses. The [desktop check](development.md#local-classic) covers these host decisions. No new upstream issue was identified.
+BG-005 fits the authored view and board to a common centered viewport. The host passes the fitted scale to the renderer on every frame, including frames after resize. The view subtracts the same letterbox offset before dispatching pointers. Button bounds lie outside all board slots. The scene keeps drag previews separate from committed moves and sends a cancellation to the runtime on interrupted button presses. The [desktop check](checks.md#local-classic) covers these host decisions. No new upstream issue was identified.
 
 ## Material board
 
-BG-006 uses the same submission and input path as Classic. Kumihimo v0.12.3 supports the required gradients, shadows and nested transforms. The host schedules redraws until the final transform reaches identity. Benchmark timestamps surround the host render pass and draw counts come from `VulkanRenderer::submission_stats()`. The [comparison](development.md#performance) and desktop smoke test found no new upstream issue. Timing and hit testing remain host responsibilities.
+BG-006 uses the same submission and input path as Classic. Kumihimo v0.12.3 supports the required gradients, shadows and nested transforms. The host schedules redraws until the final transform reaches identity. Benchmark timestamps surround the host render pass and draw counts come from `VulkanRenderer::submission_stats()`. The [comparison](checks.md#performance) and desktop smoke test found no new upstream issue. Timing and hit testing remain host responsibilities.
 
 ## Reference implementation
 
@@ -62,7 +62,7 @@ BG-006 uses the same submission and input path as Classic. Kumihimo v0.12.3 supp
 
 1. Record the exact dependency commit, compiler, SDK, Slang version, GPU and driver. Build the smallest host with a procedural point and an overlapping Kumihimo button.
 2. Draw both on one device through documented interfaces. Inspect the overlap, alpha and color conversion. Record public symbols and the command submission order. Leave external surface support open until verified.
-3. Move the pointer from board to button while held, then reverse direction. Check release, capture loss and modal focus against the [input contract](hud.md#input-ownership).
+3. Move the pointer from board to button while held, then reverse direction. Check release, capture loss and modal focus against the [input contract](../design/hud.md#input-ownership).
 4. Resize repeatedly with frames in flight, minimize, restore, change DPI and close. Collect validation logs and a capture. Confirm the visible point and its hit region still agree.
 5. Pin the tested revision and repeat from a clean build. Record any fallback, its costs and unresolved limitations. Repeat the affected checks on each upgrade.
 
@@ -88,8 +88,8 @@ Search both open and closed issues. Add new evidence to an existing discussion w
 
 Reported as [Kumihimo #767](https://github.com/animu-sphere/kumihimo/issues/767), a request for a CMake example. Follow-up verification is pending.
 
-The [Classic controls](../src/ui/classic.kumihimo) and [composition probe](../experiments/composition/probe.kumihimo) each live in a standalone view. The [desktop build](../experiments/composition/CMakeLists.txt) tracks each source with `CMAKE_CONFIGURE_DEPENDS` and generates a C++ header. Each host passes the embedded text and original filename to `Runtime::load_view`. Only the shaders need to ship alongside the executable.
+The [Classic controls](../../src/ui/classic.kumihimo) and [composition probe](../../experiments/composition/probe.kumihimo) each live in a standalone view. The [desktop build](../../experiments/composition/CMakeLists.txt) tracks each source with `CMAKE_CONFIGURE_DEPENDS` and generates a C++ header. Each host passes the embedded text and original filename to `Runtime::load_view`. Only the shaders need to ship alongside the executable.
 
-On Kumihimo v0.12.3 (`2a354a5d`), Windows x64 Release, MSVC and RTX A5000, the [Classic smoke test](development.md#local-classic) completed 137 keyboard moves and 229 pointer moves. The [probe](#reproduce-the-experiment) rendered 11 frames. Both passed with zero Vulkan validation errors.
+On Kumihimo v0.12.3 (`2a354a5d`), Windows x64 Release, MSVC and RTX A5000, the [Classic smoke test](checks.md#local-classic) completed 137 keyboard moves and 229 pointer moves. The [probe](#reproduce-the-experiment) rendered 11 frames. Both passed with zero Vulkan validation errors.
 
 Our template relies on a fixed raw string delimiter and checks view syntax at startup. Kumihimo's [document tooling](https://github.com/animu-sphere/kumihimo/blob/2a354a5d/docs/guides/development.md#install-checked-documents) checks views and imports at build time and stages files for installation. We asked how to embed that checked output while keeping source paths for diagnostics. To verify a future example, load a view away from the source tree, edit an imported style, introduce an error and then remove the import. Check that the build updates the embedded data, locates the error and drops the unused file. Neither current view exercises imports.
