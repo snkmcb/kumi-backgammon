@@ -54,6 +54,8 @@ Before the render pass, the host prepares a glyph atlas at the current scene sca
 
 The game and composition smoke tests passed with zero Vulkan validation errors on Windows x64 build 26300 and RTX A5000. Kumihimo v0.12.3 already exposes shaping, atlas preparation and image binding, so this integration needs no upstream change.
 
+The [HUD test](../../tests/hud.cpp) first checks for a missing Japanese glyph diagnostic with the embedded fonts alone. It then calls `register_japanese_fonts` with the two Noto Sans JP files from the pinned checkout. The same shaper keeps Latin text in Inter and selects regular and bold Japanese faces at HUD weights 400 and 600. Atlas preparation passes at 2×. Registering the pack before drawing is sufficient, so no upstream change is needed. The game and ZIP still use English labels and the default fonts.
+
 ### Fractional scale
 
 At 150% a rounded-up float quotient caused `extent_mismatch` during resize. The backend checks `ceil(double(logical_size) * device_scale)` against the image extent. The host moves the logical dimension one float toward zero only when its scaled value exceeds the pixel count. The smoke test alternates 100% and 150% through eight resizes. This correction belongs to the host. No upstream change is needed.

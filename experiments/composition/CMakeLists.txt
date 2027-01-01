@@ -34,6 +34,16 @@ desktop_target(composition main.cpp controls.rc probe.kumihimo)
 desktop_target(classic ../../src/platform/classic.cpp ../../src/platform/controls.rc ../../src/ui/classic.kumihimo)
 target_link_libraries(classic PRIVATE backgammon)
 
+if(BUILD_TESTING)
+    add_executable(hud_tests ../../tests/hud.cpp)
+    target_include_directories(hud_tests PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
+    target_compile_definitions(hud_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+    target_compile_options(hud_tests PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
+    target_link_libraries(hud_tests PRIVATE backgammon kumihimo::fonts_builtin kumihimo::default_fonts)
+    add_test(NAME desktop.hud COMMAND hud_tests
+        "${kumihimo_SOURCE_DIR}/third_party/fonts/noto-sans-jp")
+endif()
+
 if(BG_PACKAGE)
     install(CODE [[
         if(NOT CMAKE_INSTALL_CONFIG_NAME STREQUAL "Release")

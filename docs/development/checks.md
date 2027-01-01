@@ -109,6 +109,19 @@ The [preview SVG](../assets/social-preview.svg) uses the regular icon and a vect
 
 The ICO contains ten PNGs at 16, 20, 24, 32, 40, 48, 64, 96, 128 and 256 pixels. On Windows x64 build 26300, shell extraction returned 32 and 16 pixel icons from the packaged executable. The desktop smoke test found both window class handles. Explorer, the taskbar, Alt+Tab and mixed-DPI presentation still need visual checks.
 
+## HUD checks
+
+With the [desktop build](#local-classic) configured, run the [HUD test](../../tests/hud.cpp) without opening a window or initializing Vulkan.
+
+```powershell
+cmake --build build/composition --config Release --target hud_tests
+ctest --test-dir build/composition -C Release -R desktop.hud --output-on-failure --no-tests=error
+```
+
+On Windows x64 build 26300, the Release package build passed all five CTest suites, format checks and the 13-file ZIP contents check. The HUD test covers [Japanese fallback](integration.md#embedded-text) and the same seeded opening with reduced motion in Classic and Material. It checks label bounds, atlas generation, the dashed focus outline before and after navigation and selection, and pointer hits rounded to client pixels at 640 × 800, 1250 × 800 and 2200 × 1280. These sizes exercise vertical and horizontal margins and scales from 0.64× to 2×.
+
+The test inspects draw commands. Check readability and focus contrast visually, including when dragging the window between monitors with different DPI.
+
 ## Windows package
 
 Use the [desktop prerequisites](integration.md#reproduce-the-experiment) and a Visual Studio x64 generator. In a desktop PowerShell session from the repository root, run each step only if the previous one succeeded.
@@ -117,7 +130,7 @@ Use the [desktop prerequisites](integration.md#reproduce-the-experiment) and a V
 $env:VULKAN_SDK = 'C:/VulkanSDK/1.4.350.0'
 $env:PATH = "$env:VULKAN_SDK/Bin;$env:PATH"
 cmake -S . -B build/package -A x64 -DBG_COMPOSITION=ON -DBG_PACKAGE=ON
-cmake --build build/package --config Release --target classic core_tests
+cmake --build build/package --config Release --target classic core_tests hud_tests
 ctest --test-dir build/package -C Release --output-on-failure
 cpack --config build/package/CPackConfig.cmake -C Release -B build/package
 ./tests/package.ps1 -Archive build/package/KumiBackgammon-Windows-x64.zip
