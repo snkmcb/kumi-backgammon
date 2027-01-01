@@ -50,6 +50,10 @@ At 150% a rounded-up float quotient caused `extent_mismatch` during resize. The 
 
 BG-005 fits the authored view and board to a common centered viewport. The host passes the fitted scale to the renderer on every frame, including frames after resize. The view subtracts the same letterbox offset before dispatching pointers. Button bounds lie outside all board slots. The scene keeps drag previews separate from committed moves and sends a cancellation to the runtime on interrupted button presses. The [desktop check](development.md#local-classic) covers these host decisions. No new upstream issue was identified.
 
+## Material board
+
+BG-006 uses the same submission and input path as Classic. Kumihimo v0.12.3 supports the required gradients, shadows and nested transforms. The host schedules redraws until the final transform reaches identity. Benchmark timestamps surround the host render pass and draw counts come from `VulkanRenderer::submission_stats()`. The [comparison](development.md#performance) and desktop smoke test found no new upstream issue. Timing and hit testing remain host responsibilities.
+
 ## Reference implementation
 
 [Kumi Klondike's architecture](https://github.com/snkmcb/kumi-klondike/blob/92f817ca8babe0e1fa0a1b26041384c2765cd524/docs/architecture.md) separates standalone rules, logical table interaction and the Windows host. Its [integration notes](https://github.com/snkmcb/kumi-klondike/blob/92f817ca8babe0e1fa0a1b26041384c2765cd524/docs/integration.md) describe pointer ownership and Vulkan experiments. Repeat relevant scenarios with backgammon gestures and the selected pin. Check licensing and API compatibility before reusing code.

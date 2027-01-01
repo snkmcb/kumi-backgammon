@@ -46,6 +46,8 @@ struct Gpu {
     ra::CommandPool pool{nullptr};
     ra::CommandBuffer cmd{nullptr};
     ra::Semaphore acquired{nullptr};
+    ra::QueryPool timestamps{nullptr};
+    uint32_t timestampBits = 0;
     ra::Fence fence{nullptr};
     ra::RenderPass pass{nullptr};
     std::unique_ptr<VulkanRenderer> renderer;
@@ -88,6 +90,7 @@ struct Gpu {
                     candidate.getSurfaceSupportKHR(i, *surface)) {
                     physical = std::move(candidate);
                     family = i;
+                    timestampBits = families[i].timestampValidBits;
                     break;
                 }
             }
@@ -182,12 +185,18 @@ struct Gpu {
         dirty = result == VK_SUBOPTIMAL_KHR;
         pool.reset();
         cmd.begin(vk::CommandBufferBeginInfo{});
+        if (*timestamps) {
+            cmd.resetQueryPool(*timestamps, 0, 2);
+            cmd.writeTimestamp(vk::PipelineStageFlagBits::eTopOfPipe, *timestamps, 0);
+        }
         vk::ClearValue clear(vk::ClearColorValue(std::array<float,4>{.012f,.055f,.066f,1}));
         cmd.beginRenderPass({*pass, *buffers[i], {{0,0}, extent}, 1, &clear}, vk::SubpassContents::eInline);
         renderer->set_target({*cmd, extent});
         auto errors = renderer->submit({++frame, scene.size, scene.scale}, scene.frame());
         if (!errors.empty()) throw std::runtime_error(errors.front().message);
         cmd.endRenderPass();
+        if (*timestamps)
+            cmd.writeTimestamp(vk::PipelineStageFlagBits::eBottomOfPipe, *timestamps, 1);
         ra::DeviceMemory memory{nullptr};
         ra::Buffer pixels{nullptr};
         const uint32_t bytes = extent.width * extent.height * 4;

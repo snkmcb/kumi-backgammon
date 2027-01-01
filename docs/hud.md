@@ -4,10 +4,14 @@ The player should always be able to tell whose turn it is, which dice remain and
 
 ## Playing Classic
 
+The game starts in Material mode. Both modes share the controls below. Board and motion settings last until the application exits.
+
 Ivory rolls first in the opening contest. Ink rolls second. One press rolls both dice. Point numbers follow the mover, from 24 toward 1. Gold dots mark sources, a gold outline marks selection, mint dots mark destinations and a dashed outline shows focus. Dim dice have been used. The sidebar shows the last committed turn and pending steps.
 
 | Action | Keyboard | Mouse |
 | --- | --- | --- |
+| Switch between Material and Classic | M | Keyboard only |
+| Toggle reduced motion | R | Keyboard only |
 | Roll or reroll a tie | Space | Roll |
 | Move | Arrows or Tab cycle legal choices. Enter selects each endpoint. | Click both endpoints or drag from source to destination. |
 | Choose between routes | Arrows or Tab, then Enter | Next route, then Apply / Confirm |

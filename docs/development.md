@@ -1,6 +1,6 @@
 # Development checks
 
-The core builds independently. The Windows desktop targets are optional. Packaging and benchmarks are planned.
+The core builds independently. The Windows desktop targets are optional. Packaging is planned.
 
 ## Headless checks
 
@@ -35,7 +35,7 @@ cmake --build build/composition --config Release --target classic
 ./build/composition/experiments/composition/Release/classic.exe
 ```
 
-See [Playing Classic](hud.md#playing-classic). Keep the shaders beside the executable. To run the [desktop test](../tests/classic.hpp) in a desktop session, use the following commands. It overwrites `classic.bmp` in the working directory.
+See [Playing Classic](hud.md#playing-classic). Keep the shaders beside the executable. To run the [desktop test](../tests/classic.hpp) in a desktop session, use the following commands. It overwrites `classic.bmp`, `material.bmp` and `stacks.bmp` in the working directory.
 
 ```powershell
 Push-Location build/composition
@@ -50,6 +50,8 @@ try {
 BG-005 passed locally on Windows x64 build 26300, MSVC 19.51, Vulkan SDK 1.4.350.0 and NVIDIA RTX A5000 with the offline Kumihimo v0.12.3 pin. Release passed all three headless suites. Simulated Win32 keys completed 137 individual moves and clicks alternating with drags on the flipped board completed 229. Ink won both games. Three rolls passed automatically. The test renders selected states including passes and wins. It also exercises a tie, two routes from 8 to 5, undo, repeated input, invalid drops, focus and capture loss, modal focus and resize. Both Classic and the 11-frame composition check finished with zero Vulkan validation errors.
 
 The [route screenshot](classic.png) shows a 1200 × 768 client at 1.2 pixels per logical unit. Classic fits a 1000 × 640 layout to the client and uses English placeholder text. Very small windows shrink the text. Physical input, mixed-DPI monitors, other GPUs, localization and responsive reflow remain unverified.
+
+BG-006 uses the same executable. The desktop check renders a stack of 15 opposite a full bar, resizes during a Material spin, skips to the rolled faces and switches boards during route selection. The flipped pointer game runs twice with the same dice and choice seeds. The second run compares every command snapshot and the final result against Classic. On the Windows configuration below, both runs finished in 229 moves with Ink winning. The keyboard game took 137 moves. All three core suites passed and the desktop check reported zero validation errors. The 1200 x 768 captures show both counts of 15 and the opening 2-1 roll. Smaller displays and physical input remain unverified.
 
 ## Desktop checks
 
@@ -71,6 +73,21 @@ Run interaction tests with the same authored views as the game. Separate simulat
 ## Performance
 
 Treat 1920×1080 at 60 fps as a provisional target. Record the build revision, OS, CPU, GPU, driver, resolution, presentation settings and mode. Warm up, repeat a fixed replay and measure an idle board separately. Include rolls, hits and dense stacks. Report sample counts, CPU and GPU frame times at p50 and p95, draw calls, memory and idle utilization. Check redundant redraws while stationary. Keep unmeasured claims out of the README.
+
+### BG-006 baseline
+
+Run `./build/composition/experiments/composition/Release/classic.exe --benchmark` in the same desktop environment. This uses a timestamp-capable graphics queue with validation disabled. Each mode warms up for 30 frames, waits for input for two seconds, forces 120 opening-board redraws and plays two games with dice seed 7 and choice seed 42. Each command contributes one frame, so the test samples rolls without waiting for spins to finish.
+
+Local Release build based on `a5a085c` with BG-006 changes, Windows x64 build 26300, Ryzen 9 7950X, RTX A5000 driver 597.16, Vulkan SDK 1.4.350.0, Kumihimo `2a354a5d`, 1920 x 1080 windowed FIFO, one submission in flight. Values are p50 / p95. CPU wall time includes acquisition and presentation waits. GPU timestamps bracket the render pass. Neither includes the following host fence wait.
+
+| Mode and workload | Frames | CPU ms | GPU ms | Draw calls |
+| --- | ---: | ---: | ---: | ---: |
+| Classic stationary | 120 | 16.51 / 16.57 | 1.01 / 2.77 | 384 / 384 |
+| Classic replay | 858 | 16.50 / 16.55 | 1.35 / 4.25 | 415 / 438 |
+| Material stationary | 120 | 16.51 / 16.56 | 1.72 / 3.35 | 617 / 617 |
+| Material replay | 858 | 16.50 / 16.55 | 1.75 / 3.44 | 652 / 679 |
+
+Both modes submitted zero frames during the two-second idle observation. Renderer upload volume was 8,640 bytes at both percentiles for all four runs. Resident memory and idle CPU/GPU utilization percentages were not measured. The 15-checker stress position is a separate visual check.
 
 ## Release review
 
