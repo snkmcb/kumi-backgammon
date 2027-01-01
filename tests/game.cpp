@@ -1,5 +1,6 @@
 #include "check.hpp"
 #include "core/game.hpp"
+#include "app/local.hpp"
 
 #include <iostream>
 #include <random>
@@ -8,6 +9,30 @@
 using namespace bg;
 
 namespace {
+void route_tests() {
+    Local play;
+    play.roll({2,1});
+    auto start = play.game.snapshot();
+    play.choose(8);
+    CHECK(play.target(7) && play.target(6) && play.target(5));
+    CHECK(!play.target(4));
+    play.choose(5);
+    CHECK(play.game.snapshot() == start);
+    CHECK(play.alternatives.size() == 2);
+    CHECK(play.alternatives[0].front().die != play.alternatives[1].front().die);
+    play.cycle(-1);
+    CHECK(play.route == 1);
+    auto expected = play.alternatives[1];
+    play.applyRoute();
+    CHECK(play.game.snapshot().pending == expected);
+    CHECK(play.game.routes(5).empty());
+    play.undo();
+    CHECK(play.game.routes(expected[1].from) == Paths{{expected[1]}});
+    play.undo();
+    CHECK(play.game.snapshot().board == start.board);
+    CHECK(play.selected == -1 && play.alternatives.empty());
+}
+
 void command_tests() {
     Game game;
     constexpr auto pos = Side::positive, neg = Side::negative;
@@ -150,6 +175,7 @@ int play(unsigned seed, std::ostream& trace) {
 } // namespace
 
 void game_tests() {
+    route_tests();
     command_tests();
     int passes = 0;
     for (unsigned seed = 0; seed < 16; ++seed) {

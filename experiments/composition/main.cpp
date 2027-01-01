@@ -1,8 +1,9 @@
-#include "window.hpp"
+#include "scene.hpp"
+#include "platform/window.hpp"
 
 using namespace probe;
 
-void smoke(Window& win, Gpu& gpu) {
+void smoke(Window<Scene>& win, Gpu& gpu) {
     win.pump();
     win.paint(gpu, true);
     auto& scene = win.scene;
@@ -67,7 +68,7 @@ void smoke(Window& win, Gpu& gpu) {
 int main(int argc, char** argv) try {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     bool test = argc == 2 && std::string_view(argv[1]) == "--smoke";
-    Window win;
+    Window<Scene> win;
     if (test) {
         {
             Gpu gpu(win.handle, true);

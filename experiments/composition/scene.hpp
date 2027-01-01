@@ -1,30 +1,17 @@
 #pragma once
-
-#include <kumihimo/ui/runtime.hpp>
-#include <cmath>
-#include <stdexcept>
+#include "platform/surface.hpp"
 
 namespace probe {
-using namespace kumihimo;
-namespace ui = kumihimo::authoring;
-
-template<class T>
-T checked(Result<T> r) {
-    if (!r) throw std::runtime_error(r.diagnostics.front().message);
-    return std::move(*r.value);
-}
-
-struct Scene {
-    Size size{640, 400};
-    float scale = 1;
-    PlaceholderTextShaper font;
-    ui::Runtime runtime{{.viewport = size, .text = &font}};
-    enum class Owner { none, board, button };
-    Owner owner = Owner::none;
-    PointerId mouse{1};
+using namespace host;
+struct Scene : Surface {
+    static constexpr auto captureFile = "composition.bmp";
     int clicks = 0, drops = 0;
-    long long sequence = 0;
-
+    void resize(unsigned w, unsigned h, float dpi) {
+        cancel();
+        Surface::resize(w, h, dpi);
+    }
+    float deviceScale(float dpi, unsigned, unsigned) const { return dpi; }
+    bool key(unsigned key) { return key == 27; }
     Scene() {
         checked(runtime.command(std::move(ui::Command("point.flip", "Flip").run(
             [this](ui::Change&) { ++clicks; }))));
@@ -47,18 +34,6 @@ struct Scene {
             }
         )", "probe.kumihimo"));
         checked(runtime.mount(view));
-    }
-
-    void resize(unsigned w, unsigned h, float dpi) {
-        cancel();
-        scale = dpi;
-        // Kumihimo rounds the scaled extent up in double precision.
-        auto logical = [dpi](unsigned pixels) {
-            float value = pixels / dpi;
-            return double(value) * dpi > pixels ? std::nextafter(value, 0.f) : value;
-        };
-        size = {logical(w), logical(h)};
-        checked(runtime.resize(size));
     }
 
     struct Triangle {
@@ -88,14 +63,6 @@ struct Scene {
         return list;
     }
 
-    bool send(decltype(InputEvent::data) data) {
-        return checked(runtime.dispatch({std::chrono::microseconds{++sequence}, data},
-                                        CommandSource::pointer)).claimed;
-    }
-    void cancel() {
-        if (owner == Owner::button) send(PointerCancel{mouse});
-        owner = Owner::none;
-    }
     void down(Point p) {
         cancel();
         if (send(PointerDown{mouse, p})) owner = Owner::button;

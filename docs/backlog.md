@@ -4,10 +4,6 @@ Start at the top of P0. Move each entry to [current tasks](current.md) when it s
 
 ## P0
 
-### BG-005 — Local Classic game
-
-Connect the single game to the verified host. Finish a game using only the keyboard and another with clicks and dragging. Verify [HUD behavior](hud.md), including ambiguous moves, interrupted gestures, pass and victory.
-
 ### BG-006 — Material board and dice
 
 Use the Classic game as the reference. Compare both modes with one replay, exercise resize during a roll and verify final faces, readable stacks, identical hit targets and clean GPU validation. Record [frame measurements](development.md#performance).

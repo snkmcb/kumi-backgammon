@@ -3,7 +3,8 @@
 #include "gpu.hpp"
 #include <windowsx.h>
 
-namespace probe {
+namespace host {
+template<class Scene>
 struct Window {
     Scene scene;
     HWND handle{};
@@ -42,15 +43,15 @@ struct Window {
         return DefWindowProcW(hwnd, msg, w, l);
     }
 
-    Window() {
+    Window(const wchar_t* title = L"Kumi Backgammon | Composition", int width = 720, int height = 480) {
         WNDCLASSW wc{};
         wc.lpfnWndProc = route;
         wc.hInstance = GetModuleHandleW(nullptr);
         wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
         wc.lpszClassName = L"KumiComposition";
         require(RegisterClassW(&wc), "register window");
-        handle = CreateWindowW(wc.lpszClassName, L"Kumi Backgammon | Composition",
-            WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, 720, 480,
+        handle = CreateWindowW(wc.lpszClassName, title,
+            WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, width, height,
             nullptr, nullptr, wc.hInstance, nullptr);
         require(handle != nullptr, "create window");
         SetWindowLongPtrW(handle, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(this));
@@ -89,16 +90,15 @@ struct Window {
         case WM_MOUSEMOVE: scene.move(p); break;
         case WM_LBUTTONUP: scene.up(p); interrupt(); break;
         case WM_KEYDOWN:
-            if (w == VK_ESCAPE) {
-                if (scene.owner == Scene::Owner::none) closing = true;
-                else interrupt();
-            }
-            if (w == VK_F1 && !(l & (1 << 30))) {
+            if (l & (1 << 30)) break;
+            if (w == VK_F1) {
                 interrupt();
                 require(DialogBoxParamW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(101), handle,
                                                 controls, reinterpret_cast<LPARAM>(this)) != -1, "controls dialog");
                 SetFocus(handle);
-            }
+            } else if (scene.owner != Scene::Owner::none) {
+                if (w == VK_ESCAPE) interrupt();
+            } else if (scene.key(unsigned(w))) closing = true;
             break;
         default: return DefWindowProcW(handle, msg, w, l);
         }
@@ -120,4 +120,4 @@ struct Window {
         resized = repaint = gpu.dirty;
     }
 };
-} // namespace probe
+} // namespace host

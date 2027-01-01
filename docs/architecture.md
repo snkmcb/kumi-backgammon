@@ -4,7 +4,9 @@ The game core owns the position. The controller translates player intent into co
 
 ## Implementation boundaries
 
-The [core](../src/core/game.hpp) and [tests](../tests/game.cpp) implement single games. Other layers below are planned. Start with `Game::contest` and supply both players' dice in positive, negative order. Read a fresh `snapshot()` after each accepted command. Pass its revision and active side to the next roll, move, undo or confirmation. Choose a step from `choices()` using mover-relative numbers, with 25 for bar and 0 for off. A blocked roll commits an empty turn immediately.
+The [core](../src/core/game.hpp) and [tests](../tests/game.cpp) implement single games. Start with `Game::contest` and supply both players' dice in positive, negative order. Read a fresh `snapshot()` after each accepted command. Pass its revision and active side to the next roll, move, undo or confirmation. Choose a step from `choices()` using mover-relative numbers, with 25 for bar and 0 for off. A blocked roll commits an empty turn immediately.
+
+The [local controller](../src/app/local.hpp) uses `Game::routes(from)` to list consecutive moves of one checker along surviving legal paths. A destination can match several routes. Selection leaves the snapshot untouched until the player picks one. The controller applies it one die at a time, so Undo can restore an intermediate position. The [Classic view](../src/ui/classic.hpp) and [drawing code](../src/ui/board.hpp) share [slot geometry](../src/presentation/layout.hpp). CPU, persistence and dedicated board passes remain planned.
 
 `contests()` includes ties and the decisive roll. The first entry of `history()` uses that decisive roll, so replay its steps without rolling again. Later entries supply both the roll and steps. Revisions track live commands including undo. A replay of committed moves omits undone actions and can have different revision numbers.
 

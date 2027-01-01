@@ -2,7 +2,7 @@
 
 A desktop backgammon game with a procedurally drawn board and a native [Kumihimo](https://github.com/animu-sphere/kumihimo) interface.
 
-The [headless tests](development.md#headless-checks) play and reproduce complete single games. The desktop, rendering and match documents describe planned behavior.
+The [Windows Classic prototype](development.md#local-classic) supports two local players. The [headless tests](development.md#headless-checks) play and reproduce complete single games. Material rendering, CPU play and matches are planned.
 
 | Question | Read |
 | --- | --- |
