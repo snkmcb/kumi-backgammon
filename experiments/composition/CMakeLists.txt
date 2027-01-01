@@ -5,8 +5,8 @@ endif()
 include(FetchContent)
 set(KUMIHIMO_BUILD_VULKAN ON)
 set(KUMIHIMO_BUILD_AGENT_RPC OFF)
-set(KUMIHIMO_BUILD_DEFAULT_FONTS OFF)
-set(KUMIHIMO_BUILD_FONTS_BUILTIN OFF)
+set(KUMIHIMO_BUILD_DEFAULT_FONTS ON)
+set(KUMIHIMO_BUILD_FONTS_BUILTIN ON)
 FetchContent_Declare(kumihimo
     GIT_REPOSITORY https://github.com/animu-sphere/kumihimo.git
     GIT_TAG 2a354a5d019c81770132a2d6f0960b43a7f0bbd4)
@@ -18,11 +18,11 @@ function(desktop_target name source resources view)
     file(READ "${view}" view_source)
     configure_file(view.hpp.in "${view_name}.kumihimo.hpp" @ONLY)
 
-    add_executable(${name} ${source} ${resources})
+    add_executable(${name} ${source} ${resources} ../../src/platform/resources/icon.rc)
     target_include_directories(${name} PRIVATE ${PROJECT_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
     target_compile_features(${name} PRIVATE cxx_std_20)
     target_compile_definitions(${name} PRIVATE VK_USE_PLATFORM_WIN32_KHR NOMINMAX WIN32_LEAN_AND_MEAN UNICODE _UNICODE)
-    target_link_libraries(${name} PRIVATE kumihimo::vulkan user32)
+    target_link_libraries(${name} PRIVATE kumihimo::vulkan kumihimo::fonts_builtin kumihimo::default_fonts user32)
     add_custom_target(${name}_assets
         COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${name}>/shaders"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different ${KUMIHIMO_VULKAN_PRIMITIVE_SHADERS}
@@ -40,6 +40,10 @@ if(BG_PACKAGE)
             message(FATAL_ERROR "Package the Release configuration only")
         endif()
     ]] COMPONENT Game)
+    foreach(family inter jetbrains-mono)
+        install(FILES "${kumihimo_SOURCE_DIR}/third_party/fonts/${family}/OFL.txt"
+            DESTINATION licenses/${family} COMPONENT Game)
+    endforeach()
     install(TARGETS classic RUNTIME DESTINATION . COMPONENT Game)
     install(FILES ${KUMIHIMO_VULKAN_PRIMITIVE_SHADERS} DESTINATION shaders COMPONENT Game)
     install(FILES "${PROJECT_SOURCE_DIR}/LICENSE" "${PROJECT_SOURCE_DIR}/THIRD_PARTY_NOTICES.md"

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "gpu.hpp"
+#include "resources/resource.h"
 #include <windowsx.h>
 
 namespace host {
@@ -44,12 +45,20 @@ template<class Scene> struct Window {
     }
 
     Window(const wchar_t* title = L"Kumi Backgammon | Composition", int width = 720, int height = 480) {
-        WNDCLASSW wc{};
+        WNDCLASSEXW wc{};
+        wc.cbSize = sizeof(wc);
         wc.lpfnWndProc = route;
         wc.hInstance = GetModuleHandleW(nullptr);
         wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
         wc.lpszClassName = L"KumiComposition";
-        require(RegisterClassW(&wc), "register window");
+        auto icon = [&](int x, int y) {
+            return static_cast<HICON>(LoadImageW(wc.hInstance, MAKEINTRESOURCEW(IDI_BACKGAMMON), IMAGE_ICON,
+                                                 GetSystemMetrics(x), GetSystemMetrics(y), LR_SHARED));
+        };
+        wc.hIcon = icon(SM_CXICON, SM_CYICON);
+        wc.hIconSm = icon(SM_CXSMICON, SM_CYSMICON);
+        require(wc.hIcon && wc.hIconSm, "load game icons");
+        require(RegisterClassExW(&wc), "register window");
         handle = CreateWindowW(wc.lpszClassName, title, WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, width,
                                height, nullptr, nullptr, wc.hInstance, nullptr);
         require(handle != nullptr, "create window");

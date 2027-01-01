@@ -1,7 +1,7 @@
 #pragma once
 
 #include "surface.hpp"
-#include <kumihimo/vulkan/renderer.hpp>
+#include "glyph_page.hpp"
 #include <vulkan/vulkan_raii.hpp>
 #include <filesystem>
 #include <fstream>
@@ -9,7 +9,7 @@
 #include <atomic>
 
 namespace host {
-namespace ra = vk::raii;
+
 inline std::atomic_uint validationErrors{};
 
 inline VKAPI_ATTR VkBool32 VKAPI_CALL report(VkDebugUtilsMessageSeverityFlagBitsEXT severity,
@@ -50,6 +50,7 @@ struct Gpu {
     uint32_t timestampBits = 0;
     ra::Fence fence{nullptr};
     ra::RenderPass pass{nullptr};
+    std::vector<GlyphPage> glyphPages;
     std::unique_ptr<VulkanRenderer> renderer;
     ra::SwapchainKHR chain{nullptr};
     std::vector<ra::ImageView> views;
@@ -128,7 +129,7 @@ struct Gpu {
                                                                   .vertex_spirv = vs,
                                                                   .fragment_spirv = fs,
                                                                   .image_spirv = image,
-                                                                  .placeholder_text = true});
+                                                                  .placeholder_text = false});
     }
 
     ~Gpu() {
@@ -195,10 +196,15 @@ struct Gpu {
             cmd.resetQueryPool(*timestamps, 0, 2);
             cmd.writeTimestamp(vk::PipelineStageFlagBits::eTopOfPipe, *timestamps, 0);
         }
+        auto atlas = checked(prepare_glyph_atlas(scene.frame(), scene.glyphs, scene.scale, {1}, {512, 16}));
+        for (size_t page = 0; page < atlas.pages.size(); ++page) {
+            if (page == glyphPages.size()) glyphPages.emplace_back(physical, device, *renderer, atlas.pages[page]);
+            glyphPages[page].upload(cmd, atlas.pages[page]);
+        }
         vk::ClearValue clear(vk::ClearColorValue(std::array<float, 4>{.012f, .055f, .066f, 1}));
         cmd.beginRenderPass({*pass, *buffers[i], {{0, 0}, extent}, 1, &clear}, vk::SubpassContents::eInline);
         renderer->set_target({*cmd, extent});
-        auto errors = renderer->submit({++frame, scene.size, scene.scale}, scene.frame());
+        auto errors = renderer->submit({++frame, scene.size, scene.scale}, atlas.draw_list);
         if (!errors.empty()) throw std::runtime_error(errors.front().message);
         cmd.endRenderPass();
         if (*timestamps) cmd.writeTimestamp(vk::PipelineStageFlagBits::eBottomOfPipe, *timestamps, 1);
@@ -208,14 +214,8 @@ struct Gpu {
         if (capture) {
             pixels = ra::Buffer(device, vk::BufferCreateInfo({}, bytes, vk::BufferUsageFlagBits::eTransferDst));
             auto req = pixels.getMemoryRequirements();
-            auto props = physical.getMemoryProperties();
             auto flags = vk::MemoryPropertyFlagBits::eHostVisible | vk::MemoryPropertyFlagBits::eHostCoherent;
-            uint32_t type = 0;
-            while (type < props.memoryTypeCount &&
-                   (!(req.memoryTypeBits & (1u << type)) || (props.memoryTypes[type].propertyFlags & flags) != flags))
-                ++type;
-            require(type < props.memoryTypeCount, "no coherent readback memory");
-            memory = device.allocateMemory({req.size, type});
+            memory = device.allocateMemory({req.size, memoryType(physical, req.memoryTypeBits, flags)});
             pixels.bindMemory(*memory, 0);
             const auto image = chain.getImages()[i];
             using Stage = vk::PipelineStageFlagBits;
