@@ -1,6 +1,50 @@
 # Kumihimo integration notes
 
-No dependency revision or public API has been verified for this game. The proposed host shares one Vulkan device between board and UI. Choose a composition path after checking the selected [Kumihimo](https://github.com/animu-sphere/kumihimo) headers, examples and documentation.
+The [Windows experiment](../experiments/composition) draws one procedural point and an overlapping button on the same Vulkan device. Use this path for the Classic prototype. A separate Slang board pass, external surfaces, real fonts and the cost of drawing a full board remain open.
+
+## Reproduce the experiment
+
+Use Windows x64, CMake 3.23 or newer, Git, MSVC with Windows SDK and a Vulkan SDK including Vulkan-Hpp, Slang and the Khronos validation layer. These PowerShell commands use the tested SDK and a Visual Studio generator.
+
+```powershell
+$env:VULKAN_SDK = 'C:/VulkanSDK/1.4.350.0'
+$env:PATH = "$env:VULKAN_SDK/Bin;$env:PATH"
+cmake -S . -B build/composition -DBG_COMPOSITION=ON
+cmake --build build/composition --config Release --target composition
+Push-Location build/composition
+try {
+    ./experiments/composition/Release/composition.exe --smoke 2>&1 | Tee-Object validation.log
+    if ($LASTEXITCODE) { throw "Composition smoke failed" }
+} finally {
+    Pop-Location
+}
+```
+
+The first configure fetches [Kumihimo v0.12.3](https://github.com/animu-sphere/kumihimo/tree/2a354a5d019c81770132a2d6f0960b43a7f0bbd4). For an offline build, check out that commit in a clean clone and append `-DFETCHCONTENT_SOURCE_DIR_KUMIHIMO=C:/path/to/kumihimo` to the configure command. This override bypasses the pin, so verify `git rev-parse HEAD` first. Use a new build directory when changing SDKs or revisions. The default project configuration skips this experiment entirely.
+
+Run the executable without arguments to interact. Click the triangle to recolor it, click **Flip point** to reverse it, press F1 for a modal or Escape to cancel a press or exit. The smoke run requires a desktop session. It overwrites `composition.bmp` in the working directory with a readback of the first swapchain image. Keep the generated shaders beside the executable in the `shaders` directory.
+
+## Local results
+
+![The translucent Flip point button overlaps an orange triangle on the Vulkan surface](composition.png)
+
+BG-004 passed on Windows x64 build 26300, MSVC 19.51.36256, CMake 4.4.3, Vulkan SDK 1.4.350.0, Slang 2026.8 and NVIDIA RTX A5000 driver 597.16. The Release build used an empty build directory and a clean local clone at `2a354a5d019c81770132a2d6f0960b43a7f0bbd4` through the offline override. The network fetch was not exercised.
+
+The smoke run rendered 11 frames with zero Vulkan validation errors including synchronization validation. It checked both drag directions, rejected drops over the control, button activation, simulated capture and focus loss, modal focus transfer and return, resize cancellation, scaled hits, minimize, restore and close. The test sends Win32 messages and uses a real owned dialog. Physical input, moving between monitors with different DPI, other drivers and multiple concurrent frames remain unverified.
+
+The 704 × 441 capture showed the triangle edges behind the translucent button. At x = 352 the background at y = 10 read RGB (29, 66, 73), the point at y = 100 read (255, 161, 87) and the overlap at y = 205 read (126, 89, 71). The result agrees with blending the 80% opaque button color #183542 over the point in linear light and encoding to sRGB. Output alpha was 255 at all three samples.
+
+## Composition and lifetime
+
+- [Scene](../experiments/composition/scene.hpp) mounts a view through `authoring::Runtime::load_view` and `mount`. It inserts a `DrawPath` before the commands from `Runtime::frame()`. Both shapes use the same logical coordinates. The button uses placeholder text. The point and its hit test share the same triangle.
+- [Gpu](../experiments/composition/gpu.hpp) owns the Vulkan instance, Win32 surface, physical device selection, device, graphics/present queue, swapchain and render pass. It supplies borrowed objects and Slang-compiled primitive shaders through `VulkanContext`. One subpass clears the opaque BGRA8 sRGB image. `VulkanRenderer::set_target` and `submit` record both shapes into the host command buffer. The renderer owns its pipelines, descriptors and draw data.
+- The host waits for acquisition at color attachment output, submits once and presents on the same queue using a semaphore per swapchain image. The render pass transitions from undefined to present. Capture adds a transfer-source transition, copy to coherent memory and transition back before presentation. There is no offscreen composition image.
+- One submission can remain outstanding while events arrive. Before reusing the pool or acquisition semaphore the host waits on the fence and calls `retire`. Resize drains the device before replacing framebuffers, views, per-image semaphores and the swapchain. Minimized windows skip rendering. Close defers HWND destruction until the device is idle, the renderer has retired its work and the surface has been destroyed. This conservative path limits concurrency.
+- [Window](../experiments/composition/window.hpp) divides client pixels by the rendering scale. `Runtime::dispatch` gets first refusal on press. The host captures the mouse and keeps the owner through release. Board drops over the inspected button bounds are rejected. Focus loss, capture loss, resizing and modal entry cancel the gesture. A native dialog owns focus until dismissal.
+
+### Fractional scale
+
+At 150% a rounded-up float quotient caused `extent_mismatch` during resize. The backend checks `ceil(double(logical_size) * device_scale)` against the image extent. The host moves the logical dimension one float toward zero only when its scaled value exceeds the pixel count. The smoke test alternates 100% and 150% through eight resizes. This correction belongs to the host. No upstream change is needed.
 
 ## Reference implementation
 

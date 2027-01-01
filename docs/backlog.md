@@ -4,10 +4,6 @@ Start at the top of P0. Move each entry to [current tasks](current.md) when it s
 
 ## P0
 
-### BG-004 — Windows composition experiment
-
-Once the core builds independently, draw a point and a Kumihimo control on one Vulkan device. Complete the [integration experiment](integration.md#first-experiment), record the tested pin and resource owners, and reproduce the build from a clean checkout.
-
 ### BG-005 — Local Classic game
 
 Connect the single game to the verified host. Finish a game using only the keyboard and another with clicks and dragging. Verify [HUD behavior](hud.md), including ambiguous moves, interrupted gestures, pass and victory.

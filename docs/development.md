@@ -25,6 +25,8 @@ Local verification for BG-001 through BG-003 used Windows x64, MSVC 19.51 and CM
 
 ## Desktop checks
 
+The [Windows composition experiment](integration.md#reproduce-the-experiment) has a separate opt-in build and smoke command. The checks below cover the future playable application.
+
 Run interaction tests with the same authored views as the game. Separate simulated events from physical keyboard, controller and mixed-DPI checks. Record unavailable hardware explicitly.
 
 | Scenario | Pass condition |

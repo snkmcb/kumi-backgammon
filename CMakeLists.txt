@@ -5,6 +5,11 @@ add_library(backgammon STATIC src/core/board.cpp src/core/game.cpp src/core/turn
 target_compile_features(backgammon PUBLIC cxx_std_20)
 target_include_directories(backgammon PUBLIC src)
 
+option(BG_COMPOSITION "Build the Windows Vulkan composition experiment" OFF)
+if(BG_COMPOSITION)
+    add_subdirectory(experiments/composition)
+endif()
+
 include(CTest)
 if(BUILD_TESTING)
     add_executable(core_tests tests/main.cpp tests/board.cpp tests/game.cpp tests/turn.cpp)
