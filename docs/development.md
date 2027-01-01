@@ -1,6 +1,6 @@
 # Development checks
 
-The core builds independently. Desktop checks, packaging and benchmarks are planned.
+The core builds independently. The Windows desktop targets are optional. Packaging and benchmarks are planned.
 
 ## Headless checks
 
@@ -23,9 +23,37 @@ Local verification for BG-001 through BG-003 used Windows x64, MSVC 19.51 and CM
 - Run seeded automatic games using legal paths only. Log seed, actual rolls and commands on failure. Check deterministic replay, save and restore, corrupt data and stale CPU responses.
 - With matches enabled, check all multipliers, cube ownership, acceptance and rejection, one Crawford game, dead cubes and numeric limits.
 
+## Local Classic
+
+Use the [Windows experiment prerequisites](integration.md#reproduce-the-experiment), including the Vulkan SDK and pinned Kumihimo checkout or network fetch. Run these commands from the repository root in PowerShell.
+
+```powershell
+$env:VULKAN_SDK = 'C:/VulkanSDK/1.4.350.0'
+$env:PATH = "$env:VULKAN_SDK/Bin;$env:PATH"
+cmake -S . -B build/composition -DBG_COMPOSITION=ON
+cmake --build build/composition --config Release --target classic
+./build/composition/experiments/composition/Release/classic.exe
+```
+
+See [Playing Classic](hud.md#playing-classic). Keep the shaders beside the executable. To run the [desktop test](../tests/classic.hpp) in a desktop session, use the following commands. It overwrites `classic.bmp` in the working directory.
+
+```powershell
+Push-Location build/composition
+try {
+    ./experiments/composition/Release/classic.exe --smoke
+    if ($LASTEXITCODE) { throw "Classic smoke failed" }
+} finally {
+    Pop-Location
+}
+```
+
+BG-005 passed locally on Windows x64 build 26300, MSVC 19.51, Vulkan SDK 1.4.350.0 and NVIDIA RTX A5000 with the offline Kumihimo v0.12.3 pin. Release passed all three headless suites. Simulated Win32 keys completed 137 individual moves and clicks alternating with drags on the flipped board completed 229. Ink won both games. Three rolls passed automatically. The test renders selected states including passes and wins. It also exercises a tie, two routes from 8 to 5, undo, repeated input, invalid drops, focus and capture loss, modal focus and resize. Both Classic and the 11-frame composition check finished with zero Vulkan validation errors.
+
+The [route screenshot](classic.png) shows a 1200 × 768 client at 1.2 pixels per logical unit. Classic fits a 1000 × 640 layout to the client and uses English placeholder text. Very small windows shrink the text. Physical input, mixed-DPI monitors, other GPUs, localization and responsive reflow remain unverified.
+
 ## Desktop checks
 
-The [Windows composition experiment](integration.md#reproduce-the-experiment) has a separate opt-in build and smoke command. The checks below cover the future playable application.
+The [Windows composition experiment](integration.md#reproduce-the-experiment) shares the opt-in build and has its own smoke command. The checks below include planned features.
 
 Run interaction tests with the same authored views as the game. Separate simulated events from physical keyboard, controller and mixed-DPI checks. Record unavailable hardware explicitly.
 

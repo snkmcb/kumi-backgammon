@@ -1,6 +1,6 @@
 #pragma once
 
-#include "scene.hpp"
+#include "surface.hpp"
 #include <kumihimo/vulkan/renderer.hpp>
 #include <vulkan/vulkan_raii.hpp>
 #include <filesystem>
@@ -8,7 +8,7 @@
 #include <iostream>
 #include <atomic>
 
-namespace probe {
+namespace host {
 namespace ra = vk::raii;
 inline std::atomic_uint validationErrors{};
 
@@ -168,10 +168,11 @@ struct Gpu {
         return true;
     }
 
-    void draw(Scene& scene, float scale, bool capture = false) {
+    void draw(auto& scene, float scale, bool capture = false) {
         complete();
         if (dirty) {
             if (!resize()) return;
+            scale = scene.deviceScale(scale, extent.width, extent.height);
             scene.resize(extent.width, extent.height, scale);
         }
         uint32_t i;
@@ -184,7 +185,7 @@ struct Gpu {
         vk::ClearValue clear(vk::ClearColorValue(std::array<float,4>{.012f,.055f,.066f,1}));
         cmd.beginRenderPass({*pass, *buffers[i], {{0,0}, extent}, 1, &clear}, vk::SubpassContents::eInline);
         renderer->set_target({*cmd, extent});
-        auto errors = renderer->submit({++frame, scene.size, scale}, scene.frame());
+        auto errors = renderer->submit({++frame, scene.size, scene.scale}, scene.frame());
         if (!errors.empty()) throw std::runtime_error(errors.front().message);
         cmd.endRenderPass();
         ra::DeviceMemory memory{nullptr};
@@ -229,7 +230,7 @@ struct Gpu {
                                     1, 32, BI_RGB, bytes};
             constexpr DWORD offset = sizeof(BITMAPFILEHEADER) + sizeof(header);
             BITMAPFILEHEADER file{0x4d42, offset + bytes, 0, 0, offset};
-            std::ofstream out("composition.bmp", std::ios::binary);
+            std::ofstream out(scene.captureFile, std::ios::binary);
             out.write(reinterpret_cast<const char*>(&file), sizeof(file));
             out.write(reinterpret_cast<const char*>(&header), sizeof(header));
             out.write(static_cast<const char*>(memory.mapMemory(0, bytes)), bytes);
@@ -240,4 +241,4 @@ struct Gpu {
         else require(result == VK_SUCCESS, "present");
     }
 };
-} // namespace probe
+} // namespace host

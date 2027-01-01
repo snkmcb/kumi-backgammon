@@ -2,6 +2,23 @@
 
 The player should always be able to tell whose turn it is, which dice remain and what action is available. Project the [current snapshot](architecture.md#from-command-to-frame) into Kumihimo views. Send actions back through the controller.
 
+## Playing Classic
+
+Ivory rolls first in the opening contest. Ink rolls second. One press rolls both dice. Point numbers follow the mover, from 24 toward 1. Gold dots mark sources, a gold outline marks selection, mint dots mark destinations and a dashed outline shows focus. Dim dice have been used. The sidebar shows the last committed turn and pending steps.
+
+| Action | Keyboard | Mouse |
+| --- | --- | --- |
+| Roll or reroll a tie | Space | Roll |
+| Move | Arrows or Tab cycle legal choices. Enter selects each endpoint. | Click both endpoints or drag from source to destination. |
+| Choose between routes | Arrows or Tab, then Enter | Next route, then Apply / Confirm |
+| Cancel | Esc | Drop outside the board or click the board to dismiss a route choice. |
+| Undo one die | U | Undo |
+| Commit the completed turn | Enter | Apply / Confirm |
+| Reverse the view | F | Flip board |
+| Replace the game immediately | N | New game |
+
+F1 opens the controls dialog. A blocked roll passes automatically. Confirm the final bear-off to see the winner.
+
 ## Layout
 
 A provisional layout from the bottom player's perspective follows. The bar divides each row into two groups of six.

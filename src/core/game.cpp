@@ -8,6 +8,22 @@ Path Game::choices() const {
     return next_steps(paths_, state_.pending);
 }
 
+// Every consecutive prefix that moves the same checker along a legal turn.
+Paths Game::routes(int from) const {
+    Paths result;
+    for (const auto& path : paths_) {
+        if (!std::equal(state_.pending.begin(), state_.pending.end(), path.begin())) continue;
+        Path route;
+        for (auto i = state_.pending.size(); i < path.size(); ++i) {
+            if (path[i].from != (route.empty() ? from : route.back().to)) break;
+            route.push_back(path[i]);
+            if (std::find(result.begin(), result.end(), route) == result.end())
+                result.push_back(route);
+        }
+    }
+    return result;
+}
+
 bool Game::contest(Revision rev, Roll dice) {
     if (rev != state_.revision || state_.phase != Phase::opening_roll || !dice.valid())
         return false;

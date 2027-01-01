@@ -1,6 +1,6 @@
 # Kumihimo integration notes
 
-The [Windows experiment](../experiments/composition) draws one procedural point and an overlapping button on the same Vulkan device. Use this path for the Classic prototype. A separate Slang board pass, external surfaces, real fonts and the cost of drawing a full board remain open.
+The [Windows experiment](../experiments/composition) draws one procedural point and an overlapping button on the same Vulkan device. The [Classic prototype](development.md#local-classic) shares the host and renders the full board through the same draw list. A separate Slang board pass, external surfaces, real fonts and the cost of drawing a full board remain open.
 
 ## Reproduce the experiment
 
@@ -37,14 +37,18 @@ The 704 × 441 capture showed the triangle edges behind the translucent button. 
 ## Composition and lifetime
 
 - [Scene](../experiments/composition/scene.hpp) mounts a view through `authoring::Runtime::load_view` and `mount`. It inserts a `DrawPath` before the commands from `Runtime::frame()`. Both shapes use the same logical coordinates. The button uses placeholder text. The point and its hit test share the same triangle.
-- [Gpu](../experiments/composition/gpu.hpp) owns the Vulkan instance, Win32 surface, physical device selection, device, graphics/present queue, swapchain and render pass. It supplies borrowed objects and Slang-compiled primitive shaders through `VulkanContext`. One subpass clears the opaque BGRA8 sRGB image. `VulkanRenderer::set_target` and `submit` record both shapes into the host command buffer. The renderer owns its pipelines, descriptors and draw data.
+- [Gpu](../src/platform/gpu.hpp) owns the Vulkan instance, Win32 surface, physical device selection, device, graphics/present queue, swapchain and render pass. It supplies borrowed objects and Slang-compiled primitive shaders through `VulkanContext`. One subpass clears the opaque BGRA8 sRGB image. `VulkanRenderer::set_target` and `submit` record both shapes into the host command buffer. The renderer owns its pipelines, descriptors and draw data.
 - The host waits for acquisition at color attachment output, submits once and presents on the same queue using a semaphore per swapchain image. The render pass transitions from undefined to present. Capture adds a transfer-source transition, copy to coherent memory and transition back before presentation. There is no offscreen composition image.
 - One submission can remain outstanding while events arrive. Before reusing the pool or acquisition semaphore the host waits on the fence and calls `retire`. Resize drains the device before replacing framebuffers, views, per-image semaphores and the swapchain. Minimized windows skip rendering. Close defers HWND destruction until the device is idle, the renderer has retired its work and the surface has been destroyed. This conservative path limits concurrency.
-- [Window](../experiments/composition/window.hpp) divides client pixels by the rendering scale. `Runtime::dispatch` gets first refusal on press. The host captures the mouse and keeps the owner through release. Board drops over the inspected button bounds are rejected. Focus loss, capture loss, resizing and modal entry cancel the gesture. A native dialog owns focus until dismissal.
+- [Window](../src/platform/window.hpp) divides client pixels by the rendering scale. `Runtime::dispatch` gets first refusal on press. The host captures the mouse and keeps the owner through release. Board drops over the inspected button bounds are rejected. Focus loss, capture loss, resizing and modal entry cancel the gesture. A native dialog owns focus until dismissal.
 
 ### Fractional scale
 
 At 150% a rounded-up float quotient caused `extent_mismatch` during resize. The backend checks `ceil(double(logical_size) * device_scale)` against the image extent. The host moves the logical dimension one float toward zero only when its scaled value exceeds the pixel count. The smoke test alternates 100% and 150% through eight resizes. This correction belongs to the host. No upstream change is needed.
+
+## Classic input and rendering
+
+BG-005 fits the authored view and board to a common centered viewport. The host passes the fitted scale to the renderer on every frame, including frames after resize. The view subtracts the same letterbox offset before dispatching pointers. Button bounds lie outside all board slots. The scene keeps drag previews separate from committed moves and sends a cancellation to the runtime on interrupted button presses. The [desktop check](development.md#local-classic) covers these host decisions. No new upstream issue was identified.
 
 ## Reference implementation
 
