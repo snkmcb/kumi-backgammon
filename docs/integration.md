@@ -77,3 +77,15 @@ BG-005 fits the authored view and board to a common centered viewport. The host 
 For each finding record the player action, tested revision and APIs, environment, smallest reproduction, expected and observed behavior, logs, host workaround, regression check and remaining gap. Track issue or PR links, status and the revision that resolves the problem. Retest before removing workarounds.
 
 First isolate the issue from rules and board art. A button firing after a checker drag may reduce to two input regions and a single press. Check public examples and [existing issues](https://github.com/animu-sphere/kumihimo/issues) before drafting a report. Keep game-specific behavior here. For a reusable gap, describe the responsible layer, alternatives and acceptance test in English. Publish only when authorized.
+
+Search both open and closed issues. Add new evidence to an existing discussion when it covers the finding. For proposals, check Kumihimo's [current work](https://github.com/animu-sphere/kumihimo/blob/main/docs/roadmap/current.md) and [backlog](https://github.com/animu-sphere/kumihimo/blob/main/docs/roadmap/backlog.md). Choose the smallest useful change, which may be a guide or an example. After an upstream change, repeat the original check against the new revision and record the result here.
+
+### Embedding checked views
+
+Reported as [Kumihimo #767](https://github.com/animu-sphere/kumihimo/issues/767), a request for a CMake example. Follow-up verification is pending.
+
+The [Classic controls](../src/ui/classic.kumihimo) and [composition probe](../experiments/composition/probe.kumihimo) each live in a standalone view. The [desktop build](../experiments/composition/CMakeLists.txt) tracks each source with `CMAKE_CONFIGURE_DEPENDS` and generates a C++ header. Each host passes the embedded text and original filename to `Runtime::load_view`. Only the shaders need to ship alongside the executable.
+
+On Kumihimo v0.12.3 (`2a354a5d`), Windows x64 Release, MSVC and RTX A5000, the [Classic smoke test](development.md#local-classic) completed 137 keyboard moves and 229 pointer moves. The [probe](#reproduce-the-experiment) rendered 11 frames. Both passed with zero Vulkan validation errors.
+
+Our template relies on a fixed raw string delimiter and checks view syntax at startup. Kumihimo's [document tooling](https://github.com/animu-sphere/kumihimo/blob/2a354a5d/docs/guides/development.md#install-checked-documents) checks views and imports at build time and stages files for installation. We asked how to embed that checked output while keeping source paths for diagnostics. To verify a future example, load a view away from the source tree, edit an imported style, introduce an error and then remove the import. Check that the build updates the embedded data, locates the error and drops the unused file. Neither current view exercises imports.

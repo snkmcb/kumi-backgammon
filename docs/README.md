@@ -1,6 +1,6 @@
 # Kumi Backgammon
 
-A desktop backgammon game with a procedurally drawn board and a native [Kumihimo](https://github.com/animu-sphere/kumihimo) interface.
+Like [Kumi Klondike](https://github.com/snkmcb/kumi-klondike), this game exists to improve [Kumihimo](https://github.com/animu-sphere/kumihimo) through real use. We turn interactions at the board into reproducible tests and [share findings with Kumihimo](integration.md#findings-and-upstream-feedback).
 
 The [Windows Classic prototype](development.md#local-classic) supports two local players. The [headless tests](development.md#headless-checks) play and reproduce complete single games. Material rendering, CPU play and matches are planned.
 

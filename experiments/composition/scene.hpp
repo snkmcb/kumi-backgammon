@@ -1,4 +1,5 @@
 #pragma once
+#include "probe.kumihimo.hpp"
 #include "platform/surface.hpp"
 
 namespace probe {
@@ -15,24 +16,7 @@ struct Scene : Surface {
     Scene() {
         checked(runtime.command(std::move(ui::Command("point.flip", "Flip").run(
             [this](ui::Change&) { ++clicks; }))));
-        auto view = checked(ui::Runtime::load_view(R"(
-            style Action {
-                background: #183542CC
-                color: #FFFFFF
-            }
-            view Probe {
-                command point.flip
-                Column {
-                    id: screen
-                    width: 100%
-                    height: 100%
-                    pointer_through: true
-                    align: center
-                    justify: center
-                    Button { id: flip label: "Flip point" style: Action width: 152 height: 48 on activate: point.flip }
-                }
-            }
-        )", "probe.kumihimo"));
+        auto view = checked(ui::Runtime::load_view(probeView, "probe.kumihimo"));
         checked(runtime.mount(view));
     }
 
