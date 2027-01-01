@@ -37,8 +37,8 @@ jobs:
       - name: Configure
         run: cmake -S . -B build -A x64 -DBG_COMPOSITION=ON -DBG_PACKAGE=ON
       - name: Build application and tests
-        run: cmake --build build --config Release --target classic core_tests
-      - name: Test rules and CPU
+        run: cmake --build build --config Release --target classic core_tests hud_tests
+      - name: Test rules, CPU and HUD
         run: ctest --test-dir build -C Release --output-on-failure --no-tests=error
       - name: Package Windows x64
         run: cpack --config build/CPackConfig.cmake -C Release -B build

@@ -19,7 +19,8 @@ After both board modes work, run the [release review](../development/checks.md#r
 The font work can proceed alongside BG-007 because it uses the local desktop build and leaves the published ZIP unchanged.
 
 - [Embedded Inter](../development/integration.md#embedded-text) now covers the English board and buttons. Both modes and the composition probe passed Vulkan validation. The extracted package passed with both font licenses.
-- Test Japanese and font fallback, narrow layouts, focus visibility and high DPI. Persist reduced motion with BG-009 preferences and verify both modes with effects disabled.
+- The [HUD tests](../development/checks.md#hud-checks) passed for Japanese fallback, scaled layouts, focus geometry and reduced-motion opening rolls in both modes. The Japanese pack stays in the test checkout. [Existing Kumihimo APIs](../development/integration.md#embedded-text) cover this work.
+- Visually check narrow windows, focus contrast and mixed-DPI transitions. Persist reduced motion with BG-009 preferences and verify complete games in both modes with effects disabled.
 
 <!--
 ### BG-NNN — Title
