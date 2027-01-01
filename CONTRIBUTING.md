@@ -13,7 +13,7 @@ For planned work, follow the [task lifecycle](docs/direction.md#task-lifecycle).
 1. Fork the repository if needed and create a branch from `main`. Keep the change focused.
 2. Write documentation in English. Check relative links, examples and consistency with the [architecture](docs/architecture.md). Distinguish planned behavior from tested behavior.
 3. For a rules change, include the position, player to move, dice and expected legal paths. Explain why any apparently valid first step must be excluded.
-4. Use the relevant [development checks](docs/development.md). The repository currently contains design documents only. Add runnable instructions and tests alongside the first implementation.
+4. Run the relevant [development checks](docs/development.md). Include tests for new behavior and update the build instructions when they change.
 5. Summarize the result, link related issues and list checks performed or skipped. For visual changes, include a screenshot, window dimensions and display scale when available.
 
 If an interaction exposes a reusable Kumihimo problem, record the dependency revision, smallest reproduction and workaround in the [integration notes](docs/integration.md). Follow the [security policy](SECURITY.md) for sensitive findings.

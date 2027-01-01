@@ -1,10 +1,22 @@
 # Development checks
 
-This is a verification plan. No build targets, CI workflows, package or benchmark results exist yet. Add reproducible configure, build, test and launch commands here as each target becomes available.
+The core builds independently. Desktop checks, packaging and benchmarks are planned.
 
 ## Headless checks
 
-Configure the proposed C++20 core with CMake on a machine without a graphics SDK. Run its tests through CTest on pushes and pull requests. Keep the desktop build optional so dependency discovery cannot prevent rule tests.
+Use CMake 3.20 or newer and a C++20 compiler. From the repository root run
+
+```sh
+cmake -S . -B build
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+```
+
+For single-configuration generators such as Ninja, add `-DCMAKE_BUILD_TYPE=Release` to the configure command. Use `ctest --test-dir build -C Release -V` to see the replay summary. The [CI workflow](../.github/workflows/core.yml) runs on pushes and pull requests for Windows and Linux. Neither target searches for graphics libraries.
+
+Local verification for BG-001 through BG-003 used Windows x64, MSVC 19.51 and CMake 4.4.3. Debug and Release passed the board checks, all ten rule fixtures in both orientations and all 21 starting rolls. Seeds 0 through 15 produced 16 games and 60 automatic passes. The test replays actual dice and steps and compares every committed snapshot. Hosted CI and Linux were not verified locally.
+
+### Coverage goals
 
 - Exercise the [test positions](rules.md#test-positions), opening ties, both directions, exact and excess bear-off, loss of home eligibility after a hit, four uses of doubles and the winning move.
 - Assert [position invariants](architecture.md#position-and-invariants) after each command. Check that invalid inputs leave state unchanged. Compare undo followed by reapplication with the original result.

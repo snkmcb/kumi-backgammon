@@ -2,7 +2,7 @@
 
 Kumi Backgammon is a desktop game in development. The design pairs traditional backgammon with a procedurally drawn Vulkan and Slang board and a native [Kumihimo](https://github.com/animu-sphere/kumihimo) interface.
 
-**Design stage.** There is no playable build yet. The first milestone is a complete game driven by recorded dice rolls, with tests that run without a GPU. The first playable version will let two people share one computer for a single game without a doubling cube. CPU play and scored matches come later.
+The C++20 core plays a single game from supplied dice rolls and moves. [Build and run the tests](docs/development.md#headless-checks) to replay complete games without a GPU. The desktop interface, CPU opponent and scored matches are still planned.
 
 ## Explore the design
 

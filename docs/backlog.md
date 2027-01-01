@@ -4,18 +4,6 @@ Start at the top of P0. Move each entry to [current tasks](current.md) when it s
 
 ## P0
 
-### BG-001 — Standalone board and test target
-
-Set up C++20, CMake and a headless test executable. Configure, build and run it in CI without discovering Vulkan, Slang or Kumihimo. Verify the opening position, both point-number conversions, 15 checkers per side and rejection of malformed boards.
-
-### BG-002 — Complete legal turns
-
-Build on the board model. Enumerate and filter complete paths using the [rules fixtures](rules.md#test-positions). Test both player orientations, all 21 unordered rolls at the starting position, hits, bar priority, partial doubles, blocked turns and bearing off. Preserve distinct playable prefixes.
-
-### BG-003 — Reproducible single game
-
-Use the turn generator to implement the opening contest, roll, move, undo, pass, confirmation and victory. Run a scripted game twice and compare every committed state. Reject stale commands and verify that undo cannot change the roll or cross a turn boundary.
-
 ### BG-004 — Windows composition experiment
 
 Once the core builds independently, draw a point and a Kumihimo control on one Vulkan device. Complete the [integration experiment](integration.md#first-experiment), record the tested pin and resource owners, and reproduce the build from a clean checkout.

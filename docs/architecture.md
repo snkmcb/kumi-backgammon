@@ -2,7 +2,11 @@
 
 The game core owns the position. The controller translates player intent into commands. A frame may show a checker in flight while the core already has it on the destination point.
 
-## Proposed boundaries
+## Implementation boundaries
+
+The [core](../src/core/game.hpp) and [tests](../tests/game.cpp) implement single games. Other layers below are planned. Start with `Game::contest` and supply both players' dice in positive, negative order. Read a fresh `snapshot()` after each accepted command. Pass its revision and active side to the next roll, move, undo or confirmation. Choose a step from `choices()` using mover-relative numbers, with 25 for bar and 0 for off. A blocked roll commits an empty turn immediately.
+
+`contests()` includes ties and the decisive roll. The first entry of `history()` uses that decisive roll, so replay its steps without rolling again. Later entries supply both the roll and steps. Revisions track live commands including undo. A replay of committed moves omits undone actions and can have different revision numbers.
 
 | Location | Responsibility |
 | --- | --- |
@@ -19,7 +23,7 @@ Build the core with C++20 and CMake in isolation. Supply rolls as data. Keep pla
 
 ## Position and invariants
 
-Proposed storage uses 24 signed counts at fixed indices 0 through 23. A positive count belongs to one side, a negative count to the other. Map player point `p` to `p - 1` for the positive side and `24 - p` for the negative side. Flipping the view changes only the layout.
+The board uses 24 signed counts at fixed indices 0 through 23. A positive count belongs to one side, a negative count to the other. Map player point `p` to `p - 1` for the positive side and `24 - p` for the negative side. Flipping the view changes only the layout.
 
 Store bar and off counts per side, active player, phase, rolled and remaining dice and the pending path. Add score, target, cube value, ownership and Crawford state for matches. Validate after every step, undo and restore.
 

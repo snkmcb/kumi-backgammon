@@ -1,0 +1,15 @@
+cmake_minimum_required(VERSION 3.20)
+project(KumiBackgammon LANGUAGES CXX)
+
+add_library(backgammon STATIC src/core/board.cpp src/core/game.cpp src/core/turn.cpp)
+target_compile_features(backgammon PUBLIC cxx_std_20)
+target_include_directories(backgammon PUBLIC src)
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(core_tests tests/main.cpp tests/board.cpp tests/game.cpp tests/turn.cpp)
+    target_link_libraries(core_tests PRIVATE backgammon)
+    foreach(suite board turn game)
+        add_test(NAME core.${suite} COMMAND core_tests ${suite})
+    endforeach()
+endif()
